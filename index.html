@@ -66,6 +66,17 @@
       box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
     }
 
+    .guide-step {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.35) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.11);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .guide-step:hover {
+      border-color: rgba(56, 189, 248, 0.3);
+      transform: translateY(-1px);
+    }
+
     .template-tile {
       background: linear-gradient(180deg, rgba(30, 41, 59, 0.42) 0%, rgba(15, 23, 42, 0.65) 100%);
       border: 1px solid rgba(148, 163, 184, 0.12);
@@ -172,7 +183,7 @@
 
   <main class="max-w-6xl mx-auto px-4 py-8 sm:py-10 sm:px-6 lg:px-8">
     <!-- Hero Section -->
-    <header class="max-w-3xl mb-9">
+    <header class="max-w-3xl mb-7">
       <div class="inline-flex items-center gap-2 text-xs font-medium text-sky-400 mb-2.5">
         <span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20 font-mono-code">E-RAPOR KURMER</span>
         <span class="text-slate-600">•</span>
@@ -185,6 +196,67 @@
         Unduh template input <strong>Logika Terbalik</strong> (cukup ketik Nilai Rapor akhir pada kolom W), lalu konversikan kembali ke <strong>Format Hitung Maju Standar</strong> siap impor E-Rapor tanpa mengubah daftar siswa maupun Tujuan Pembelajaran Anda.
       </p>
     </header>
+
+    <!-- Panduan Singkat Penggunaan (4 Langkah) -->
+    <section class="panel-card rounded-2xl p-5 sm:p-6 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Panduan Singkat Penggunaan</h2>
+        </div>
+        <span class="text-[11px] text-slate-400">Alur kerja 4 langkah praktis untuk Guru Mata Pelajaran</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Langkah 1 -->
+        <div class="guide-step rounded-xl p-3.5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">LANGKAH 1</span>
+            <span class="text-xs font-bold text-white">Download Template</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Pilih dan unduh file template <strong class="text-slate-200">Logika Terbalik</strong> sesuai jenjang kelas mengajar Anda (Kelas 10, 11, atau 12) pada Bagian 01.
+          </p>
+        </div>
+
+        <!-- Langkah 2 -->
+        <div class="guide-step rounded-xl p-3.5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25">LANGKAH 2</span>
+            <span class="text-xs font-bold text-white">Isi Nilai Rapor &amp; TP</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Buka Excel, isi identitas mapel, <strong class="text-slate-200">4 Tujuan Pembelajaran</strong> di kolom <code class="font-mono-code text-sky-300">AD</code>, lalu cukup ketik <strong class="text-slate-200">Nilai Rapor</strong> di blok kuning kolom <code class="font-mono-code text-amber-300">W</code> dan simpan.
+          </p>
+        </div>
+
+        <!-- Langkah 3 -->
+        <div class="guide-step rounded-xl p-3.5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">LANGKAH 3</span>
+            <span class="text-xs font-bold text-white">Upload Ulang File</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Unggah kembali file Excel yang sudah terisi ke kotak <strong class="text-slate-200">Bagian 02</strong> di bawah. Sistem otomatis membekukan pecahan Formatif, Sumatif, STS, &amp; SAS.
+          </p>
+        </div>
+
+        <!-- Langkah 4 -->
+        <div class="guide-step rounded-xl p-3.5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">LANGKAH 4</span>
+            <span class="text-xs font-bold text-white">Download Versi Normal</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Klik <strong class="text-emerald-300">Download .xlsx</strong> untuk mengunduh file berumus hitung maju standar. Buka sheet <code class="font-mono-code text-emerald-300">NR</code> lalu <em>paste value</em> ke E-Rapor.
+          </p>
+        </div>
+      </div>
+    </section>
 
     <!-- Step 1: Download Template Logika Terbalik -->
     <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
@@ -922,18 +994,18 @@
           <tr class="hover:bg-slate-800/40 transition-colors">
             <td class="px-3.5 py-2.5 font-mono-code text-[11px] text-slate-500">${r.no}</td>
             <td class="px-3.5 py-2.5 font-medium text-slate-100 whitespace-nowrap">${escapeHtml(r.name)}</td>
-            <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-slate-400 whitespace-nowrap">${r.fmt}</td>
-            <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-sky-300 font-medium whitespace-nowrap">${r.sum}</td>
-            <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-slate-300">${r.sts}</td>
-            <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-slate-300">${r.sas}</td>
-            <td class="px-3 py-2.5 text-center">
+            <td class="px-3.5 py-2.5 text-center font-mono-code text-[11px] text-slate-400 whitespace-nowrap">${r.fmt}</td>
+            <td class="px-3.5 py-2.5 text-center font-mono-code text-[11px] text-sky-300 font-medium whitespace-nowrap">${r.sum}</td>
+            <td class="px-3.5 py-2.5 text-center font-mono-code text-[11px] text-slate-300">${r.sts}</td>
+            <td class="px-3.5 py-2.5 text-center font-mono-code text-[11px] text-slate-300">${r.sas}</td>
+            <td class="px-3.5 py-2.5 text-center">
               <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-md font-mono-code text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
                 ${r.rapor}
               </span>
             </td>
             <td class="px-3.5 py-2.5 text-[11px] text-slate-400 max-w-md leading-relaxed">
               <div class="truncate" title="${escapeHtml(r.desc.highest)}"><span class="text-emerald-400 font-semibold">Tertinggi:</span> ${escapeHtml(r.desc.highest)}</div>
-              <div class="truncate" title="${escapeHtml(r.desc.lowest)}"><span class="text-amber-400 font-semibold">Terendah:</span> ${escapeHtml(r.desc.lowest)}</div>
+              <div class="truncate" title="${escapeHtml(r.desc.lowest)}"><span class="text-amber-400 font-semibold">Rendah:</span> ${escapeHtml(r.desc.lowest)}</div>
             </td>
           </tr>
         `
