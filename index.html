@@ -114,6 +114,72 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
+    <!-- Step 0: Download Empty Reverse-Logic Templates from GitHub Root -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-6 shadow-xl border border-emerald-500/20 relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-semibold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Langkah 1 &bull; Unduh Template Kosong</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-white">
+            Template Olah Nilai Rapor (Logika Terbalik &mdash; Input Nilai Rapor)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Belum memiliki file format logika terbalik? Unduh template kosong sesuai jenjang kelas di bawah ini, isi <strong>4 Tujuan Pembelajaran (kolom AD)</strong> dan <strong>Nilai Rapor (kolom W)</strong>, lalu unggah kembali ke konverter di bawah.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
+          <!-- Template Kelas 10 -->
+          <button
+            type="button"
+            onclick="downloadRepoTemplate('10', this)"
+            class="group flex items-center justify-between sm:justify-start gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 hover:bg-emerald-950/50 border border-slate-700/80 hover:border-emerald-500/50 transition-all text-left shadow-md"
+          >
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <i data-lucide="file-down" class="w-5 h-5 text-emerald-400"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">Template Kelas 10</p>
+              <p class="text-[11px] text-slate-400 truncate">Rombel 10.1 &ndash; 10.4</p>
+            </div>
+          </button>
+
+          <!-- Template Kelas 11 -->
+          <button
+            type="button"
+            onclick="downloadRepoTemplate('11', this)"
+            class="group flex items-center justify-between sm:justify-start gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 hover:bg-sky-950/50 border border-slate-700/80 hover:border-sky-500/50 transition-all text-left shadow-md"
+          >
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <i data-lucide="file-down" class="w-5 h-5 text-sky-400"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white group-hover:text-sky-300 transition-colors">Template Kelas 11</p>
+              <p class="text-[11px] text-slate-400 truncate">Rombel 11.1 &ndash; 11.4</p>
+            </div>
+          </button>
+
+          <!-- Template Kelas 12 -->
+          <button
+            type="button"
+            onclick="downloadRepoTemplate('12', this)"
+            class="group flex items-center justify-between sm:justify-start gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 hover:bg-indigo-950/50 border border-slate-700/80 hover:border-indigo-500/50 transition-all text-left shadow-md"
+          >
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <i data-lucide="file-down" class="w-5 h-5 text-indigo-400"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white group-hover:text-indigo-300 transition-colors">Template Kelas 12</p>
+              <p class="text-[11px] text-slate-400 truncate">Rombel 12.1 &ndash; 12.4</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- Step 1: Upload Zone & Options -->
     <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -325,7 +391,7 @@
   <!-- Footer -->
   <footer class="border-t border-slate-800/70 py-4 px-4 sm:px-6 lg:px-8 mt-10">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>SMAN 1 Wongsorejo &bull; Konverter Olah Nilai Kurmer &bull; Powered by Very Andika</p>
+      <p>SMAN 1 Wongsorejo &bull; Konverter Olah Nilai Kurmer &bull; <span class="text-slate-400 font-semibold">POWERED BY VERY88</span></p>
       <p class="font-mono text-[11px] text-slate-600">Kompatibel: Template Rapor Ganjil Kelas 10, 11, &amp; 12 (2026/2027)</p>
     </div>
   </footer>
@@ -333,6 +399,80 @@
   <script>
     // Inisialisasi ikon Lucide
     lucide.createIcons();
+
+    // Daftar kandidat nama file template di folder root repositori GitHub very88/konvertolahnilai
+    const REPO_TEMPLATE_CANDIDATES = {
+      '10': [
+        'Format Olah Nilai Rapor Ganjil Kelas 10 - 2026 rev (Fixed)-v2.xlsx',
+        'Template_Olah_Nilai_Rapor_Kelas_10_Logika_Terbalik.xlsx',
+        'Format Olah Nilai Rapor Ganjil Kelas 10 - 2026 rev.xlsx',
+      ],
+      '11': [
+        'Format Olah Nilai Rapor Ganjil Kelas 11 - 2026 rev (Fixed)-v2.xlsx',
+        'Template_Olah_Nilai_Rapor_Kelas_11_Logika_Terbalik.xlsx',
+        'Format Olah Nilai Rapor Ganjil Kelas 11 - 2026 rev.xlsx',
+      ],
+      '12': [
+        'Format Olah Nilai Rapor Ganjil Kelas 12 - 2026 rev (Fixed)-v2.xlsx',
+        'Template_Olah_Nilai_Rapor_Kelas_12_Logika_Terbalik.xlsx',
+        'Format Olah Nilai Rapor Ganjil Kelas 12 - 2026 rev.xlsx',
+      ],
+    };
+
+    // Handler unduh cerdas untuk template di folder root GitHub Pages (menangani spasi URL & fallback)
+    async function downloadRepoTemplate(grade, btnEl) {
+      const candidates = REPO_TEMPLATE_CANDIDATES[grade] || [];
+      if (candidates.length === 0) return;
+
+      const originalHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.classList.add('opacity-70', 'cursor-wait');
+      }
+
+      try {
+        for (const filename of candidates) {
+          const encodedUrl = `./${encodeURIComponent(filename)}`;
+          try {
+            const headRes = await fetch(encodedUrl, { method: 'HEAD' });
+            if (headRes.ok) {
+              const fileRes = await fetch(encodedUrl);
+              if (!fileRes.ok) continue;
+              const blob = await fileRes.blob();
+              const blobUrl = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = blobUrl;
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(blobUrl);
+              showToast(`Berhasil mengunduh template Kelas ${grade} (${filename})`, 'success');
+              return;
+            }
+          } catch (_) {
+            // Lanjut ke kandidat nama file berikutnya
+          }
+        }
+
+        // Fallback langsung ke tautan kandidat pertama jika dibuka via file:// lokal
+        const fallbackUrl = `./${encodeURI(candidates[0])}`;
+        const a = document.createElement('a');
+        a.href = fallbackUrl;
+        a.download = candidates[0];
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Memicu unduhan langsung untuk Template Kelas ${grade}...`, 'info');
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.classList.remove('opacity-70', 'cursor-wait');
+          btnEl.innerHTML = originalHtml;
+          lucide.createIcons({ nodes: [btnEl] });
+        }
+      }
+    }
 
     // State global aplikasi
     const state = {
