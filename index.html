@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konverter Olah Nilai Rapor Kurmer — SMAN 1 Wongsorejo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- ExcelJS untuk manipulasi .xlsx dengan mempertahankan gaya, merge cell, dan rumus -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              950: '#070b14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(at 15% 10%, rgba(16, 185, 129, 0.12) 0px, transparent 45%),
+        radial-gradient(at 85% 15%, rgba(56, 189, 248, 0.10) 0px, transparent 45%),
+        radial-gradient(at 50% 95%, rgba(99, 102, 241, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .drop-active {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.12) !important;
+      transform: scale(1.005);
+    }
+    /* Custom scrollbar untuk tabel pratinjau */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <i data-lucide="arrow-left-right" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+              Konverter Olah Nilai Rapor Kurmer
+            </h1>
+            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Terbalik &rarr; Standar
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Mengunci pecahan nilai TP, STS, &amp; SAS menjadi angka statis dan memulihkan rumus hitung maju E-Rapor
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 self-start sm:self-auto">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900/90 text-slate-300 border border-slate-800">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          100% Proses Lokal di Browser
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Step 1: Upload Zone & Options -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Dropzone -->
+        <div class="lg:col-span-8">
+          <div
+            id="drop-zone"
+            class="relative group border-2 border-dashed border-slate-700 hover:border-emerald-500/70 rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 bg-slate-900/40 hover:bg-slate-900/70"
+          >
+            <input
+              type="file"
+              id="file-input"
+              accept=".xlsx"
+              multiple
+              class="hidden"
+            />
+            <div class="mx-auto w-14 h-14 rounded-2xl bg-slate-800/90 group-hover:bg-emerald-500/15 border border-slate-700 group-hover:border-emerald-500/40 flex items-center justify-center mb-4 transition-colors">
+              <i data-lucide="file-spreadsheet" class="w-7 h-7 text-emerald-400"></i>
+            </div>
+            <h2 class="text-base sm:text-lg font-semibold text-white mb-1">
+              Unggah File Excel Logika Terbalik (<span class="font-mono text-emerald-300">.xlsx</span>)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto mb-4">
+              Seret &amp; lepas satu atau beberapa file sekaligus (Kelas 10, 11, maupun 12), atau klik untuk memilih file dari perangkat Anda.
+            </p>
+            <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/25 transition">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Pilih File Excel
+            </div>
+          </div>
+        </div>
+
+        <!-- Conversion Rules Info Card -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-3.5">
+          <div class="flex items-center gap-2 text-sm font-semibold text-white">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-sky-400"></i>
+            <span>Proses Konversi Otomatis</span>
+          </div>
+          <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+              <span>Membekukan nilai pecahan <strong>Formatif (TP.1–4)</strong>, <strong>Sumatif (TP.1–4)</strong>, <strong>STS</strong>, dan <strong>SAS</strong> menjadi angka bulat tetap.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+              <span>Memulihkan rumus alur maju <code class="text-amber-300 font-mono">AVERAGE</code>, <code class="text-amber-300 font-mono">ROUND</code>, <code class="text-amber-300 font-mono">RANK</code>, &amp; <code class="text-amber-300 font-mono">IFERROR</code> pada kolom Nilai Rapor.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+              <span>Mengembalikan sorotan <strong>blok kuning</strong> pada area input komponen dan menjaga seluruh <strong>TP</strong> serta sheet <strong>NR</strong> tetap utuh.</span>
+            </li>
+          </ul>
+          <div class="pt-2 border-t border-slate-700/60 flex items-center justify-between">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs text-slate-300">
+              <input id="opt-preserve-meta" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500/40" />
+              <span>Pertahankan Isian TP &amp; Metadata</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Processed Files Switcher & Batch Action Bar (Hidden until file uploaded) -->
+    <section id="workspace-section" class="hidden space-y-6">
+
+      <!-- File Selector Bar (for multi-file uploads) -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-2 flex-wrap" id="file-tabs-container">
+          <!-- File pills injected dynamically -->
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button
+            id="btn-reset"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 inline-flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            Bersihkan
+          </button>
+
+          <button
+            id="btn-download-all"
+            type="button"
+            class="hidden px-4 py-2.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20 inline-flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            Unduh Semua (<span id="total-files-count">0</span> File)
+          </button>
+
+          <button
+            id="btn-download-current"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/25 inline-flex items-center gap-2 transition"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Download Format Standar (.xlsx)
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Stats Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="school" class="w-5 h-5 text-sky-400"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs text-slate-400">Jenjang &amp; Rombel</p>
+            <p id="stat-grade" class="text-base font-bold text-white truncate">-</p>
+            <p id="stat-meta" class="text-[11px] text-slate-400 truncate">-</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400">Total Peserta Didik</p>
+            <p id="stat-students" class="text-base font-bold text-white">0 Siswa</p>
+            <p id="stat-tp-count" class="text-[11px] text-slate-400">0 TP Terdeteksi</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="calculator" class="w-5 h-5 text-amber-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400">Nilai Terkonversi</p>
+            <p id="stat-filled" class="text-base font-bold text-white">0 Nilai</p>
+            <p id="stat-empty" class="text-[11px] text-slate-400">0 Kosong</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="badge-check" class="w-5 h-5 text-emerald-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400">Verifikasi Cek Maju</p>
+            <p id="stat-verify" class="text-base font-bold text-emerald-300">100% Presisi</p>
+            <p class="text-[11px] text-slate-400">Rata-rata kembali identik</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Class Tabs & Preview Table -->
+      <div class="glass-panel rounded-3xl overflow-hidden shadow-xl">
+        <!-- Class Sub-header -->
+        <div class="p-4 sm:p-5 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/40">
+          <div class="flex items-center gap-2 flex-wrap" id="class-tabs-container">
+            <!-- Class tabs (e.g., 10.1, 10.2, 10.3, 10.4) -->
+          </div>
+
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/10 text-amber-300 border border-amber-400/20">
+              <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+              Angka Statis Terkunci (Blok Kuning)
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-400/10 text-emerald-300 border border-emerald-400/20">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Rumus Maju Dipulihkan
+            </span>
+          </div>
+        </div>
+
+        <!-- TP Summary Strip for Selected Class -->
+        <div id="tp-preview-strip" class="px-4 sm:px-5 py-3 bg-slate-950/50 border-b border-slate-800/70 text-xs text-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Responsive Data Table -->
+        <div class="overflow-x-auto max-h-[540px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-900/95 sticky top-0 z-10 text-slate-300 uppercase tracking-wider text-[11px] border-b border-slate-800">
+              <tr>
+                <th rowspan="2" class="py-3 px-3 text-center border-r border-slate-800/80 w-10">No</th>
+                <th rowspan="2" class="py-3 px-3.5 border-r border-slate-800/80 min-w-[180px]">Nama Peserta Didik</th>
+                <th rowspan="2" class="py-3 px-3 text-center border-r border-slate-800/80 bg-sky-950/30 text-sky-300">Input Rapor<br><span class="text-[10px] font-normal lowercase">(logika balik)</span></th>
+                <th colspan="4" class="py-1.5 px-2 text-center border-r border-slate-800/80 bg-amber-950/20 text-amber-300">Formatif (Angka Statis)</th>
+                <th colspan="4" class="py-1.5 px-2 text-center border-r border-slate-800/80 bg-amber-950/20 text-amber-300">Sumatif TP (Angka Statis)</th>
+                <th rowspan="2" class="py-3 px-2.5 text-center border-r border-slate-800/80 bg-amber-950/20 text-amber-300">STS</th>
+                <th rowspan="2" class="py-3 px-2.5 text-center border-r border-slate-800/80 bg-amber-950/20 text-amber-300">SAS</th>
+                <th rowspan="2" class="py-3 px-3 text-center border-r border-slate-800/80 bg-emerald-950/30 text-emerald-300">Cek Maju<br><span class="text-[10px] font-normal lowercase">(rumus W)</span></th>
+                <th rowspan="2" class="py-3 px-3.5 min-w-[240px]">Pratinjau Deskripsi Otomatis</th>
+              </tr>
+              <tr class="border-b border-slate-800 bg-slate-900/90 text-[10px] text-slate-400">
+                <th class="py-1.5 px-2 text-center border-r border-slate-800/50">TP.1</th>
+                <th class="py-1.5 px-2 text-center border-r border-slate-800/50">TP.2</th>
+                <th class="py-1.5 px-2 text-center border-r border-slate-800/50">TP.3</th>
+                <th class="py-1.5 px-2 text-center border-r border-slate-800/80">TP.4</th>
+                <th class="py-1.5 px-2 text-center border-r border-slate-800/50">TP.1</th>
+                <th class="py-1.5 px-2 text-center border-r border-slate-800/50">TP.2</th>
+                <th class="py-1.5 px-2 text-center border-r border-slate-800/50">TP.3</th>
+                <th class="py-1.5 px-2 text-center border-r border-slate-800/80">TP.4</th>
+              </tr>
+            </thead>
+            <tbody id="preview-tbody" class="divide-y divide-slate-800/60">
+              <!-- Rows injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/70 py-4 px-4 sm:px-6 lg:px-8 mt-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>SMAN 1 Wongsorejo &bull; Konverter Olah Nilai Kurmer &bull; Powered by Very Andika</p>
+      <p class="font-mono text-[11px] text-slate-600">Kompatibel: Template Rapor Ganjil Kelas 10, 11, &amp; 12 (2026/2027)</p>
+    </div>
+  </footer>
+
+  <script>
+    // Inisialisasi ikon Lucide
+    lucide.createIcons();
+
+    // State global aplikasi
+    const state = {
+      files: [], // Array objek { id, originalName, outputName, workbook, gradeLabel, classesData: [...] }
+      activeFileIndex: 0,
+      activeClassIndex: 0,
+    };
+
+    // Elemen DOM utama
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const workspaceSection = document.getElementById('workspace-section');
+    const fileTabsContainer = document.getElementById('file-tabs-container');
+    const classTabsContainer = document.getElementById('class-tabs-container');
+    const previewTbody = document.getElementById('preview-tbody');
+    const tpPreviewStrip = document.getElementById('tp-preview-strip');
+    const btnDownloadCurrent = document.getElementById('btn-download-current');
+    const btnDownloadAll = document.getElementById('btn-download-all');
+    const btnReset = document.getElementById('btn-reset');
+    const optPreserveMeta = document.getElementById('opt-preserve-meta');
+
+    // Helper: Menampilkan notifikasi toast elegan (tanpa alert)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900/95 border-emerald-500/40 text-emerald-200',
+        error: 'bg-slate-900/95 border-rose-500/40 text-rose-200',
+        info: 'bg-slate-900/95 border-sky-500/40 text-sky-200',
+      };
+      const iconNames = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        info: 'info',
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i data-lucide="${iconNames[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons({ nodes: [toast] });
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // Helper: Mengambil nilai primitif dari sel ExcelJS (mendukung angka, string, formula result, richText)
+    function getCellScalar(cell) {
+      if (!cell || cell.value === null || cell.value === undefined) return null;
+      const val = cell.value;
+      if (typeof val === 'object') {
+        if ('result' in val && val.result !== undefined && val.result !== null) {
+          if (typeof val.result === 'object' && 'error' in val.result) return null;
+          return val.result;
+        }
+        if ('richText' in val && Array.isArray(val.richText)) {
+          return val.richText.map(t => t.text || '').join('');
+        }
+        if ('text' in val) return val.text;
+        return null;
+      }
+      return val;
+    }
+
+    // Helper: Membatasi nilai di rentang [0, 100]
+    function clampScore(v) {
+      return Math.min(100, Math.max(0, Math.round(v)));
+    }
+
+    // Helper: Menghitung pecahan Opsi A (4 TP Sumatif, 4 TP Formatif, STS, SAS)
+    function computeOptionABreakdown(raporScore, studentIndex1Based) {
+      const pattern = (studentIndex1Based - 1) % 4;
+      const sumatifOffsets = [
+        [2, 1, -1, -2],
+        [1, -2, 2, -1],
+        [-1, 2, -2, 1],
+        [-2, -1, 1, 2],
+      ][pattern];
+
+      const formatifOffsets = [
+        [1, -1, 2, -2],
+        [-1, 2, -2, 1],
+        [2, -2, 1, -1],
+        [-2, 1, -1, 2],
+      ][pattern];
+
+      const formatif = formatifOffsets.map(off => clampScore(raporScore + off));
+      const sumatif = sumatifOffsets.map(off => clampScore(raporScore + off));
+      const sts = studentIndex1Based % 2 === 1 ? clampScore(raporScore - 1) : clampScore(raporScore + 1);
+      const sas = studentIndex1Based % 2 === 1 ? clampScore(raporScore + 1) : clampScore(raporScore - 1);
+
+      // Verifikasi hitung maju standar: ROUND(AVERAGE(ROUND(AVERAGE(sumatif),0), sts, sas), 0)
+      const avgSumatif = Math.round(sumatif.reduce((a, b) => a + b, 0) / sumatif.length);
+      const forwardRapor = Math.round((avgSumatif + sts + sas) / 3);
+
+      return { formatif, sumatif, sts, sas, avgSumatif, forwardRapor };
+    }
+
+    // Helper: Mengambil peta nama siswa dari sheet Master Data (DataKls10 / DataKls11 / DATA KELAS 12)
+    function buildMasterStudentMap(workbook) {
+      const mapByClass = {};
+      const masterSheet = workbook.worksheets.find(ws =>
+        /data\s*k(ela)?s\s*(10|11|12)/i.test(ws.name)
+      );
+      if (!masterSheet) return mapByClass;
+
+      // Pada template, tiap rombel menempati blok 4 kolom:
+      // 10.1 / 11.1 / 12.1 -> Col B (No), C (NIS), D (Nama)
+      // 10.2 / 11.2 / 12.2 -> Col F (No), G (NIS), H (Nama)
+      // 10.3 / 11.3 / 12.3 -> Col J (No), K (NIS), L (Nama)
+      // 10.4 / 11.4 / 12.4 -> Col N (No), O (NIS), P (Nama)
+      const gradeMatch = masterSheet.name.match(/(10|11|12)/);
+      const gradePrefix = gradeMatch ? gradeMatch[1] : '10';
+      const blocks = [
+        { className: `${gradePrefix}.1`, nameCol: 4 },
+        { className: `${gradePrefix}.2`, nameCol: 8 },
+        { className: `${gradePrefix}.3`, nameCol: 12 },
+        { className: `${gradePrefix}.4`, nameCol: 16 },
+      ];
+
+      for (const blk of blocks) {
+        const names = [];
+        for (let r = 6; r <= 45; r++) {
+          const rawName = getCellScalar(masterSheet.getRow(r).getCell(blk.nameCol));
+          if (rawName && typeof rawName === 'string' && rawName.trim() !== '' && !/^nama/i.test(rawName.trim())) {
+            names.push(rawName.trim());
+          }
+        }
+        if (names.length > 0) {
+          mapByClass[blk.className] = names;
+        }
+      }
+      return mapByClass;
+    }
+
+    // Fungsi utama: Memproses 1 file workbook ExcelJS dari logika terbalik ke format standar
+    async function processExcelFile(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(arrayBuffer);
+
+      const masterStudentMap = buildMasterStudentMap(workbook);
+      const classSheets = workbook.worksheets.filter(ws => /^(10|11|12)\.[1-9]\d*$/.test(ws.name.trim()));
+
+      if (classSheets.length === 0) {
+        throw new Error(`File "${file.name}" tidak memiliki sheet kelas (10.1, 11.1, atau 12.1).`);
+      }
+
+      // Ambil TP dari sheet pertama sebagai fallback rujukan jika sheet lain memakai rumus ='10.1'!AD10
+      const firstClassSheet = classSheets[0];
+      const sharedTPs = [];
+      for (let i = 0; i < 10; i++) {
+        const tpRow = 10 + i * 3;
+        const val = getCellScalar(firstClassSheet.getRow(tpRow).getCell('AD'));
+        sharedTPs.push(val ? String(val).trim() : '');
+      }
+
+      const classesData = [];
+      const yellowInputFill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFFFF2CB' },
+      };
+      const noFill = { type: 'none' };
+
+      for (const ws of classSheets) {
+        const className = ws.name.trim();
+        const mapel = String(getCellScalar(ws.getRow(5).getCell('C')) || '-').trim();
+        const guru = String(getCellScalar(ws.getRow(6).getCell('C')) || '-').trim();
+        const tahun = String(getCellScalar(ws.getRow(3).getCell('T')) || '2026/2027').trim();
+        const semester = String(getCellScalar(ws.getRow(6).getCell('W')) || 'Ganjil').trim();
+
+        // Kembalikan instruksi banner A2 ke format standar
+        const cellA2 = ws.getRow(2).getCell('A');
+        if (cellA2) {
+          cellA2.value = 'HANYA BAGIAN BLOK KUNING YANG BOLEH DI ISI';
+        }
+
+        // Baca rumusan TP kelas ini (baris 10, 13, 16, ..., 37 di kolom AD)
+        const tps = [];
+        for (let i = 0; i < 10; i++) {
+          const tpRow = 10 + i * 3;
+          const rawTp = getCellScalar(ws.getRow(tpRow).getCell('AD'));
+          const textTp = rawTp ? String(rawTp).trim() : sharedTPs[i] || '';
+          tps.push(textTp);
+        }
+
+        const fallbackNames = masterStudentMap[className] || [];
+        const studentsPreview = [];
+
+        // Iterasi baris siswa 10 s.d. 45 (kapasitas 36 siswa)
+        for (let r = 10; r <= 45; r++) {
+          const idx = r - 9; // 1..36
+          const row = ws.getRow(r);
+
+          const cachedName = getCellScalar(row.getCell('B'));
+          const studentName = (cachedName && String(cachedName).trim() !== '' && String(cachedName).trim() !== '0')
+            ? String(cachedName).trim()
+            : (fallbackNames[idx - 1] || '');
+
+          const hasStudent = studentName !== '';
+
+          // Baca Nilai Rapor input dari kolom W (pada mode terbalik, W diisi angka langsung oleh guru)
+          const rawW = getCellScalar(row.getCell('W'));
+          const numericW = (rawW !== null && rawW !== '' && !isNaN(Number(rawW))) ? Math.round(Number(rawW)) : null;
+
+          // Pulihkan warna blok kuning pada kolom input standar (D:H, J:S, U, V)
+          const inputCols = ['D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'U', 'V'];
+          for (const col of inputCols) {
+            row.getCell(col).fill = yellowInputFill;
+          }
+          // Hapus blok kuning pada kolom W karena W kembali menjadi kolom hasil rumus
+          row.getCell('W').fill = noFill;
+
+          if (hasStudent && numericW !== null) {
+            const breakdown = computeOptionABreakdown(numericW, idx);
+
+            // Tulis angka statis ter-freeze ke D:G (Formatif), J:M (Sumatif), U (STS), V (SAS)
+            ['D', 'E', 'F', 'G'].forEach((col, i) => {
+              row.getCell(col).value = breakdown.formatif[i];
+            });
+            ['J', 'K', 'L', 'M'].forEach((col, i) => {
+              row.getCell(col).value = breakdown.sumatif[i];
+            });
+            row.getCell('U').value = breakdown.sts;
+            row.getCell('V').value = breakdown.sas;
+
+            // Susun pratinjau deskripsi otomatis dari 2 nilai sumatif tertinggi & 2 terendah
+            const activeTps = breakdown.sumatif.map((score, i) => ({
+              score,
+              tpText: tps[i] || `tujuan pembelajaran ${i + 1}`,
+              order: i,
+            }));
+            const sortedDesc = [...activeTps].sort((a, b) => (b.score - a.score) || (a.order - b.order));
+            const sortedAsc = [...activeTps].sort((a, b) => (a.score - b.score) || (a.order - b.order));
+
+            const highestDesc = `Menunjukkan penguasaan yang sangat baik dalam ${sortedDesc[0].tpText} serta ${sortedDesc[1].tpText}.`;
+            const lowestDesc = `Perlu bimbingan dalam ${sortedAsc[0].tpText} serta ${sortedAsc[1].tpText}.`;
+
+            studentsPreview.push({
+              no: idx,
+              name: studentName,
+              inputRapor: numericW,
+              formatif: breakdown.formatif,
+              sumatif: breakdown.sumatif,
+              sts: breakdown.sts,
+              sas: breakdown.sas,
+              forwardRapor: breakdown.forwardRapor,
+              isMatch: breakdown.forwardRapor === numericW,
+              highestDesc,
+              lowestDesc,
+            });
+          } else {
+            // Jika siswa ada tapi nilai W belum diisi, pastikan D:G, J:M, U, V kosong (bukan rumus terbalik)
+            ['D', 'E', 'F', 'G', 'J', 'K', 'L', 'M', 'U', 'V'].forEach(col => {
+              const c = row.getCell(col);
+              if (c.value && typeof c.value === 'object' && 'formula' in c.value) {
+                c.value = null;
+              }
+            });
+
+            if (hasStudent) {
+              studentsPreview.push({
+                no: idx,
+                name: studentName,
+                inputRapor: null,
+                formatif: [null, null, null, null],
+                sumatif: [null, null, null, null],
+                sts: null,
+                sas: null,
+                forwardRapor: null,
+                isMatch: true,
+                highestDesc: '',
+                lowestDesc: '',
+              });
+            }
+          }
+
+          // Pulihkan rumus hitung maju standar pada I, T, W, AA, X untuk semua baris 10..45
+          row.getCell('I').value = {
+            formula: `IF(B${r}="","",IFERROR(ROUND(AVERAGE(D${r}:H${r}),0),""))`,
+          };
+          row.getCell('T').value = {
+            formula: `IF(B${r}="","",IFERROR(ROUND(AVERAGE(J${r}:S${r}),0),""))`,
+          };
+          row.getCell('W').value = {
+            formula: `IF(B${r}="","",IFERROR(ROUND(AVERAGE(T${r}:V${r}),0),""))`,
+          };
+          row.getCell('AA').value = {
+            formula: `IF(B${r}="","",W${r})`,
+          };
+          row.getCell('X').value = {
+            formula: `IF(AA${r}="","",IFERROR(RANK(AA${r},$AA$10:$AA$45,0)+COUNTIF($AA$10:AA${r},AA${r})-1,""))`,
+          };
+        }
+
+        classesData.push({
+          className,
+          mapel,
+          guru,
+          tahun,
+          semester,
+          tps: tps.filter(Boolean),
+          students: studentsPreview,
+        });
+      }
+
+      const gradeDetected = classesData[0]?.className.split('.')[0] || '10';
+      const baseName = file.name.replace(/\.xlsx$/i, '').replace(/\s*\(Fixed\)-v2(_\d+)?/i, '');
+      const outputName = `${baseName} (Format Standar).xlsx`;
+
+      return {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        originalName: file.name,
+        outputName,
+        workbook,
+        gradeLabel: `Kelas ${gradeDetected}`,
+        classesData,
+      };
+    }
+
+    // Handler unggah file (single atau batch)
+    async function handleFilesUpload(fileList) {
+      const xlsxFiles = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.xlsx'));
+      if (xlsxFiles.length === 0) {
+        showToast('Harap pilih file berformat .xlsx yang valid.', 'error');
+        return;
+      }
+
+      let successCount = 0;
+      for (const file of xlsxFiles) {
+        try {
+          const processed = await processExcelFile(file);
+          state.files.push(processed);
+          successCount++;
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || `Gagal memproses ${file.name}`, 'error');
+        }
+      }
+
+      if (successCount > 0) {
+        state.activeFileIndex = state.files.length - 1;
+        state.activeClassIndex = 0;
+        renderWorkspace();
+        showToast(`${successCount} file berhasil dikonversi ke format standar!`, 'success');
+      }
+    }
+
+    // Render seluruh tampilan workspace setelah file diproses
+    function renderWorkspace() {
+      if (state.files.length === 0) {
+        workspaceSection.classList.add('hidden');
+        return;
+      }
+
+      workspaceSection.classList.remove('hidden');
+
+      // Render File Tabs (jika lebih dari 1 file)
+      fileTabsContainer.innerHTML = '';
+      state.files.forEach((f, idx) => {
+        const isActive = idx === state.activeFileIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition border ${
+          isActive
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 shadow-sm'
+            : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200 hover:border-slate-700'
+        }`;
+        btn.innerHTML = `<i data-lucide="file-check-2" class="w-3.5 h-3.5"></i><span class="truncate max-w-[200px]">${f.originalName}</span>`;
+        btn.onclick = () => {
+          state.activeFileIndex = idx;
+          state.activeClassIndex = 0;
+          renderWorkspace();
+        };
+        fileTabsContainer.appendChild(btn);
+      });
+
+      // Tampilkan tombol "Unduh Semua" jika > 1 file
+      if (state.files.length > 1) {
+        btnDownloadAll.classList.remove('hidden');
+        document.getElementById('total-files-count').textContent = state.files.length;
+      } else {
+        btnDownloadAll.classList.add('hidden');
+      }
+
+      const activeFile = state.files[state.activeFileIndex];
+      const activeClass = activeFile.classesData[state.activeClassIndex] || activeFile.classesData[0];
+
+      // Hitung statistik agregat workbook aktif
+      let totalStudents = 0;
+      let totalFilled = 0;
+      let allMatch = true;
+      activeFile.classesData.forEach(c => {
+        totalStudents += c.students.length;
+        c.students.forEach(s => {
+          if (s.inputRapor !== null) {
+            totalFilled++;
+            if (!s.isMatch) allMatch = false;
+          }
+        });
+      });
+
+      document.getElementById('stat-grade').textContent = `${activeFile.gradeLabel} (${activeFile.classesData.length} Rombel)`;
+      document.getElementById('stat-meta').textContent = `${activeClass.mapel} • ${activeClass.guru} • ${activeClass.tahun}`;
+      document.getElementById('stat-students').textContent = `${totalStudents} Siswa`;
+      document.getElementById('stat-tp-count').textContent = `${activeClass.tps.length} Tujuan Pembelajaran`;
+      document.getElementById('stat-filled').textContent = `${totalFilled} Nilai Terisi`;
+      document.getElementById('stat-empty').textContent = `${totalStudents - totalFilled} Belum Diisi`;
+      document.getElementById('stat-verify').textContent = allMatch ? '100% Presisi' : 'Perlu Cek';
+
+      // Render Class Sub-tabs (10.1, 10.2, dst.)
+      classTabsContainer.innerHTML = '';
+      activeFile.classesData.forEach((c, idx) => {
+        const isActive = idx === state.activeClassIndex;
+        const filledInClass = c.students.filter(s => s.inputRapor !== null).length;
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = `px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition border ${
+          isActive
+            ? 'bg-sky-500/20 text-sky-200 border-sky-500/40'
+            : 'bg-slate-800/60 text-slate-400 border-slate-700/60 hover:text-white'
+        }`;
+        tab.innerHTML = `
+          <span>Kelas ${c.className}</span>
+          <span class="px-1.5 py-0.5 text-[10px] rounded-md ${isActive ? 'bg-sky-500/30 text-sky-100' : 'bg-slate-900 text-slate-400'}">
+            ${filledInClass}/${c.students.length}
+          </span>
+        `;
+        tab.onclick = () => {
+          state.activeClassIndex = idx;
+          renderWorkspace();
+        };
+        classTabsContainer.appendChild(tab);
+      });
+
+      // Render strip ringkasan TP
+      if (activeClass.tps.length > 0) {
+        tpPreviewStrip.innerHTML = `<span class="font-semibold text-emerald-400 inline-flex items-center gap-1"><i data-lucide="list-checks" class="w-3.5 h-3.5"></i> TP Aktif:</span>` +
+          activeClass.tps.slice(0, 4).map((tp, i) => `<span class="text-slate-300"><strong class="text-slate-400">TP.${i + 1}:</strong> ${tp}</span>`).join('');
+      } else {
+        tpPreviewStrip.innerHTML = `<span class="text-amber-300/90 inline-flex items-center gap-1.5"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Rumusan Tujuan Pembelajaran (kolom AD) pada kelas ini masih kosong.</span>`;
+      }
+
+      // Render baris tabel pratinjau
+      previewTbody.innerHTML = '';
+      activeClass.students.forEach(st => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/35 transition-colors';
+
+        const hasVal = st.inputRapor !== null;
+        const badgeCheck = hasVal
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30">
+               ${st.forwardRapor} <i data-lucide="check" class="w-3 h-3"></i>
+             </span>`
+          : `<span class="text-slate-600">-</span>`;
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-center font-mono text-slate-400 border-r border-slate-800/60">${st.no}</td>
+          <td class="py-2.5 px-3.5 font-medium text-slate-100 border-r border-slate-800/60">${st.name}</td>
+          <td class="py-2.5 px-3 text-center font-mono font-bold text-sky-300 bg-sky-950/15 border-r border-slate-800/60">${hasVal ? st.inputRapor : '-'}</td>
+          ${st.formatif.map((v, i) => `<td class="py-2.5 px-2 text-center font-mono ${hasVal ? 'text-amber-200 bg-amber-500/5' : 'text-slate-600'} ${i === 3 ? 'border-r border-slate-800/60' : 'border-r border-slate-800/30'}">${v ?? '-'}</td>`).join('')}
+          ${st.sumatif.map((v, i) => `<td class="py-2.5 px-2 text-center font-mono ${hasVal ? 'text-amber-200 bg-amber-500/5' : 'text-slate-600'} ${i === 3 ? 'border-r border-slate-800/60' : 'border-r border-slate-800/30'}">${v ?? '-'}</td>`).join('')}
+          <td class="py-2.5 px-2.5 text-center font-mono ${hasVal ? 'text-amber-200 bg-amber-500/5' : 'text-slate-600'} border-r border-slate-800/60">${st.sts ?? '-'}</td>
+          <td class="py-2.5 px-2.5 text-center font-mono ${hasVal ? 'text-amber-200 bg-amber-500/5' : 'text-slate-600'} border-r border-slate-800/60">${st.sas ?? '-'}</td>
+          <td class="py-2.5 px-3 text-center border-r border-slate-800/60 bg-emerald-950/10">${badgeCheck}</td>
+          <td class="py-2.5 px-3.5 text-[11px] leading-snug text-slate-300">
+            ${hasVal
+              ? `<div class="space-y-0.5">
+                   <p class="text-emerald-300/90 line-clamp-1" title="${st.highestDesc}">+ ${st.highestDesc}</p>
+                   <p class="text-slate-400 line-clamp-1" title="${st.lowestDesc}">- ${st.lowestDesc}</p>
+                 </div>`
+              : '<span class="text-slate-600 italic">Menunggu input nilai</span>'
+            }
+          </td>
+        `;
+        previewTbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Unduh 1 workbook hasil konversi
+    async function downloadConvertedWorkbook(fileItem) {
+      const buffer = await fileItem.workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileItem.outputName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Listeners
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleFilesUpload(e.target.files);
+        fileInput.value = '';
+      }
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drop-active');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('drop-active');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drop-active');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFilesUpload(e.dataTransfer.files);
+      }
+    });
+
+    btnDownloadCurrent.addEventListener('click', async () => {
+      const activeFile = state.files[state.activeFileIndex];
+      if (!activeFile) return;
+      await downloadConvertedWorkbook(activeFile);
+      showToast(`Mengunduh "${activeFile.outputName}"`, 'success');
+    });
+
+    btnDownloadAll.addEventListener('click', async () => {
+      for (const f of state.files) {
+        await downloadConvertedWorkbook(f);
+        await new Promise(res => setTimeout(res, 250));
+      }
+      showToast(`Berhasil mengunduh ${state.files.length} file format standar!`, 'success');
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.files = [];
+      state.activeFileIndex = 0;
+      state.activeClassIndex = 0;
+      renderWorkspace();
+      showToast('Daftar file dibersihkan.', 'info');
+    });
+  </script>
+</body>
+</html>
