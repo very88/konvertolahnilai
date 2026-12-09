@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,106 +7,225 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-base: #070b14;
+      --surface-1: rgba(15, 23, 42, 0.72);
+      --surface-2: rgba(30, 41, 59, 0.45);
+      --border-subtle: rgba(148, 163, 184, 0.12);
+      --border-highlight: rgba(56, 189, 248, 0.35);
+    }
+
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at top left, #0f172a 0%, #020617 65%);
-      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: #f1f5f9;
       min-height: 100vh;
+      overflow-x: hidden;
     }
-    .glass-card {
-      background: rgba(30, 41, 59, 0.58);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Ambient Mesh Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 45% at 15% -5%, rgba(14, 165, 233, 0.14), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 88% 10%, rgba(99, 102, 241, 0.12), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 50% 100%, rgba(16, 185, 129, 0.06), transparent 70%);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+    }
+
+    .panel-card {
+      background: var(--surface-1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .template-tile {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.42) 0%, rgba(15, 23, 42, 0.65) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .template-tile:hover {
+      border-color: rgba(56, 189, 248, 0.38);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -12px rgba(14, 165, 233, 0.22);
+    }
+
+    .dropzone-shell {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.5) 0%, rgba(9, 14, 26, 0.8) 100%);
+      border: 1.5px dashed rgba(148, 163, 184, 0.24);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .dropzone-shell:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(14, 165, 233, 0.04);
+    }
+
     .dropzone-active {
       border-color: #38bdf8 !important;
-      background: rgba(14, 165, 233, 0.12) !important;
-      transform: scale(1.005);
+      background: rgba(14, 165, 233, 0.1) !important;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+      transform: scale(1.004);
     }
-    .glow-btn {
-      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
-      box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.55);
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      box-shadow: 0 6px 20px -4px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
       transition: all 0.2s ease;
     }
-    .glow-btn:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-    }
-    .emerald-btn {
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      box-shadow: 0 8px 22px -4px rgba(16, 185, 129, 0.45);
-      transition: all 0.2s ease;
-    }
-    .emerald-btn:hover {
+
+    .btn-primary:hover {
       filter: brightness(1.08);
       transform: translateY(-1px);
+      box-shadow: 0 10px 25px -4px rgba(37, 99, 235, 0.65);
     }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      box-shadow: 0 6px 20px -4px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+    }
+
+    .btn-emerald:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
     ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.4);
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.5);
+      background: rgba(100, 116, 139, 0.35);
       border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
     }
   </style>
 </head>
-<body class="antialiased selection:bg-sky-500 selection:text-white">
-  <div class="max-w-6xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-    <!-- Header -->
-    <header class="text-center mb-8">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 mb-3">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        100% Client-Side • Data Nilai Siswa Aman di Browser
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <div class="ambient-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- Minimal Top Navigation Bar -->
+  <nav class="sticky top-0 z-30 border-b border-slate-800/70 bg-[#070b14]/80 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-md shadow-sky-500/20">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-display font-bold text-sm tracking-tight text-white">OlahNilai Kurmer</span>
+          <span class="hidden sm:inline-block text-slate-600">/</span>
+          <span class="hidden sm:inline-block text-xs text-slate-400 font-medium">SMAN 1 Wongsorejo</span>
+        </div>
       </div>
-      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-200 to-cyan-300 bg-clip-text text-transparent">
-        Konverter Olah Nilai Rapor Kurmer
+
+      <div class="flex items-center gap-2.5">
+        <span id="repoStatus" class="hidden md:inline-flex items-center gap-1.5 font-mono-code text-[11px] text-slate-400 bg-slate-900/90 px-2.5 py-1 rounded-md border border-slate-800">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          very88/konvertolahnilai
+        </span>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Lokal &amp; Aman
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 sm:py-10 sm:px-6 lg:px-8">
+    <!-- Hero Section -->
+    <header class="max-w-3xl mb-9">
+      <div class="inline-flex items-center gap-2 text-xs font-medium text-sky-400 mb-2.5">
+        <span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20 font-mono-code">E-RAPOR KURMER</span>
+        <span class="text-slate-600">•</span>
+        <span class="text-slate-400">Reverse-to-Forward Spreadsheet Engine</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+        Konverter Olah Nilai Rapor <span class="bg-gradient-to-r from-sky-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">Kurikulum Merdeka</span>
       </h1>
-      <p class="mt-2 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto">
-        Unduh template input <strong>Logika Terbalik</strong> (cukup isi Nilai Rapor akhir), lalu konversikan kembali ke <strong>Format Hitung Maju Standar</strong> siap impor E-Rapor tanpa mengubah isian data Anda.
+      <p class="mt-3 text-sm sm:text-[15px] text-slate-400 leading-relaxed">
+        Unduh template input <strong>Logika Terbalik</strong> (cukup ketik Nilai Rapor akhir pada kolom W), lalu konversikan kembali ke <strong>Format Hitung Maju Standar</strong> siap impor E-Rapor tanpa mengubah daftar siswa maupun Tujuan Pembelajaran Anda.
       </p>
     </header>
 
-    <!-- Section 1: Download Template Logika Terbalik -->
-    <section class="glass-card rounded-2xl p-5 sm:p-6 mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+    <!-- Step 1: Download Template Logika Terbalik -->
+    <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold border border-amber-400/30">1</span>
-            Unduh Template Kosong (Mode Logika Terbalik)
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            File otomatis tersimpan dengan nama <code class="text-amber-300 bg-slate-900/80 px-1.5 py-0.5 rounded">Template_Olah_Nilai_Rapor_Kelas_XX_Logika_Terbalik.xlsx</code>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-500/15 text-amber-300 font-mono-code text-xs font-bold border border-amber-500/30">01</span>
+            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Unduh Template Kosong (Logika Terbalik)</h2>
+          </div>
+          <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
+            File otomatis disimpan dengan penamaan standar <code class="font-mono-code text-[11px] text-amber-300/90 bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">Template_Olah_Nilai_Rapor_Kelas_XX_Logika_Terbalik.xlsx</code>
           </p>
         </div>
-        <span id="repoStatus" class="text-[11px] text-slate-400 bg-slate-900/70 px-2.5 py-1 rounded-lg border border-slate-700/70 self-start sm:self-center">
-          Repo: very88/konvertolahnilai
-        </span>
+        <div class="text-[11px] text-slate-400 flex items-center gap-1.5 sm:pl-0 pl-8">
+          <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>4 TP Formatif + 4 TP Sumatif + STS &amp; SAS</span>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- Kelas 10 -->
-        <div class="rounded-xl bg-slate-900/70 border border-slate-700/70 p-4 flex flex-col justify-between hover:border-sky-500/50 transition">
+        <div class="template-tile rounded-xl p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Fase E • Kelas 10</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">10.1 – 10.4</span>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                FASE E • KELAS 10
+              </span>
+              <span class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">10.1 – 10.4</span>
             </div>
-            <p class="text-xs text-slate-400 leading-relaxed mb-3">
-              Isi Nilai Rapor di Kolom W, otomatis terpecah ke 4 TP Formatif, 4 TP Sumatif, STS, &amp; SAS.
+            <h3 class="text-sm font-bold text-white mb-1">Rombel Kelas X</h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Cukup isi Nilai Rapor di blok kuning Kolom W, otomatis terpecah proporsional ke seluruh komponen asesmen.
             </p>
           </div>
           <button
             type="button"
             onclick="downloadTemplate('10', this)"
-            class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold text-white bg-slate-800 hover:bg-sky-600 border border-slate-600 hover:border-sky-400 transition flex items-center justify-center gap-2 cursor-pointer"
+            class="w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-slate-800/90 hover:bg-sky-600 border border-slate-700/80 hover:border-sky-400/80 transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
@@ -116,20 +235,24 @@
         </div>
 
         <!-- Kelas 11 -->
-        <div class="rounded-xl bg-slate-900/70 border border-slate-700/70 p-4 flex flex-col justify-between hover:border-sky-500/50 transition">
+        <div class="template-tile rounded-xl p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Fase F • Kelas 11</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">11.1 – 11.4</span>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400">
+                <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                FASE F • KELAS 11
+              </span>
+              <span class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">11.1 – 11.4</span>
             </div>
-            <p class="text-xs text-slate-400 leading-relaxed mb-3">
-              Isi Nilai Rapor di Kolom W, otomatis terpecah ke 4 TP Formatif, 4 TP Sumatif, STS, &amp; SAS.
+            <h3 class="text-sm font-bold text-white mb-1">Rombel Kelas XI</h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Cukup isi Nilai Rapor di blok kuning Kolom W, otomatis terpecah proporsional ke seluruh komponen asesmen.
             </p>
           </div>
           <button
             type="button"
             onclick="downloadTemplate('11', this)"
-            class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold text-white bg-slate-800 hover:bg-indigo-600 border border-slate-600 hover:border-indigo-400 transition flex items-center justify-center gap-2 cursor-pointer"
+            class="w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-slate-800/90 hover:bg-indigo-600 border border-slate-700/80 hover:border-indigo-400/80 transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
@@ -139,20 +262,24 @@
         </div>
 
         <!-- Kelas 12 -->
-        <div class="rounded-xl bg-slate-900/70 border border-slate-700/70 p-4 flex flex-col justify-between hover:border-sky-500/50 transition">
+        <div class="template-tile rounded-xl p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Fase F • Kelas 12</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">12.1 – 12.4</span>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                FASE F • KELAS 12
+              </span>
+              <span class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">12.1 – 12.4</span>
             </div>
-            <p class="text-xs text-slate-400 leading-relaxed mb-3">
-              Isi Nilai Rapor di Kolom W, otomatis terpecah ke 4 TP Formatif, 4 TP Sumatif, STS, &amp; SAS.
+            <h3 class="text-sm font-bold text-white mb-1">Rombel Kelas XII</h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Cukup isi Nilai Rapor di blok kuning Kolom W, otomatis terpecah proporsional ke seluruh komponen asesmen.
             </p>
           </div>
           <button
             type="button"
             onclick="downloadTemplate('12', this)"
-            class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold text-white bg-slate-800 hover:bg-emerald-600 border border-slate-600 hover:border-emerald-400 transition flex items-center justify-center gap-2 cursor-pointer"
+            class="w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-slate-800/90 hover:bg-emerald-600 border border-slate-700/80 hover:border-emerald-400/80 transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
@@ -161,26 +288,28 @@
           </button>
         </div>
       </div>
-      <div id="templateAlert" class="hidden mt-3 text-xs rounded-lg px-3.5 py-2.5 border"></div>
+
+      <div id="templateAlert" class="hidden mt-4 text-xs rounded-xl px-4 py-3 border"></div>
     </section>
 
-    <!-- Section 2: Upload & Convert Back to Standard Forward Formula -->
-    <section class="glass-card rounded-2xl p-5 sm:p-6 mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+    <!-- Step 2: Upload & Convert Back to Standard Forward Formula -->
+    <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-extrabold border border-sky-400/30">2</span>
-            Konversi Hasil Isian ke Format Hitung Maju Standar (.xlsx)
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Unggah satu atau beberapa file Excel hasil isian Anda (Kelas 10, 11, maupun 12 sekaligus).
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-sky-500/15 text-sky-300 font-mono-code text-xs font-bold border border-sky-500/30">02</span>
+            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Konversi ke Format Hitung Maju Standar (.xlsx)</h2>
+          </div>
+          <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
+            Unggah satu atau beberapa file Excel hasil isian Anda untuk membekukan angka komponen dan memulihkan rumus standar.
           </p>
         </div>
+
         <button
           id="btnDownloadAll"
           type="button"
           onclick="downloadAllZip()"
-          class="hidden emerald-btn text-white text-xs font-bold px-4 py-2 rounded-xl items-center gap-2 cursor-pointer self-start sm:self-center"
+          class="hidden btn-emerald text-white text-xs font-bold px-4 py-2.5 rounded-xl items-center gap-2 cursor-pointer self-start sm:self-center"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
@@ -193,57 +322,80 @@
       <div
         id="dropzone"
         onclick="document.getElementById('fileInput').click()"
-        class="border-2 border-dashed border-slate-600/80 hover:border-sky-400/80 rounded-2xl p-8 text-center cursor-pointer transition bg-slate-900/40"
+        class="dropzone-shell rounded-2xl py-10 px-6 text-center cursor-pointer group"
       >
         <input id="fileInput" type="file" accept=".xlsx" multiple class="hidden" />
-        <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center mx-auto mb-3">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700/80 group-hover:border-sky-400/50 group-hover:bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto mb-3.5 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
         </div>
-        <p class="text-sm font-semibold text-white">
-          Klik untuk memilih file Excel (.xlsx) atau seret &amp; lepas ke sini
+        <p class="text-sm font-semibold text-white group-hover:text-sky-200 transition">
+          Pilih file Excel (.xlsx) atau seret &amp; lepas ke area ini
         </p>
-        <p class="text-xs text-slate-400 mt-1">
-          Mendukung multi-file sekaligus • Seluruh isian TP, Mapel, Guru, &amp; Nilai Rapor dipertahankan utuh
+        <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
+          Mendukung multi-file (Kelas 10, 11, 12) sekaligus. Seluruh isian TP, identitas mapel, dan nilai siswa dipertahankan utuh.
         </p>
       </div>
 
       <!-- Converted Files List -->
-      <div id="resultsContainer" class="mt-6 space-y-4 hidden"></div>
+      <div id="resultsContainer" class="mt-6 space-y-3 hidden"></div>
     </section>
 
-    <!-- Preview Modal / Drawer Section -->
-    <section id="previewSection" class="hidden glass-card rounded-2xl p-5 sm:p-6 mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+    <!-- Preview Section -->
+    <section id="previewSection" class="hidden panel-card rounded-2xl p-5 sm:p-7 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-800/80">
         <div>
-          <h3 id="previewTitle" class="text-base font-bold text-white">Pratinjau Hasil Konversi</h3>
-          <p id="previewSubtitle" class="text-xs text-slate-400"></p>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <h3 id="previewTitle" class="text-base font-bold text-white tracking-tight">Pratinjau Hasil Konversi</h3>
+          </div>
+          <p id="previewSubtitle" class="text-xs text-slate-400 mt-1"></p>
         </div>
-        <div class="flex flex-wrap items-center gap-2" id="previewTabs"></div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <!-- Quick Search Input -->
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="previewSearchInput"
+              type="text"
+              placeholder="Cari nama siswa..."
+              oninput="filterPreviewRows()"
+              class="w-full sm:w-48 pl-8 pr-3 py-1.5 rounded-lg text-xs bg-slate-950/90 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500/60"
+            />
+          </div>
+
+          <!-- Class Sheet Tabs -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800/80" id="previewTabs"></div>
+        </div>
       </div>
-      <div class="overflow-x-auto rounded-xl border border-slate-700/70">
+
+      <div class="overflow-x-auto rounded-xl border border-slate-800/90">
         <table class="min-w-full text-xs text-left">
-          <thead class="bg-slate-900/90 text-slate-300 uppercase text-[11px]">
+          <thead class="bg-slate-950/95 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
             <tr>
-              <th class="px-3 py-2.5">No</th>
-              <th class="px-3 py-2.5">Nama Peserta Didik</th>
-              <th class="px-2.5 py-2.5 text-center">Fmt 1-4</th>
-              <th class="px-2.5 py-2.5 text-center">Sum 1-4</th>
-              <th class="px-2.5 py-2.5 text-center">STS</th>
-              <th class="px-2.5 py-2.5 text-center">SAS</th>
-              <th class="px-2.5 py-2.5 text-center text-emerald-300">Nilai Rapor</th>
-              <th class="px-3 py-2.5">Deskripsi Tertinggi &amp; Terendah</th>
+              <th class="px-3.5 py-3 font-semibold">No</th>
+              <th class="px-3.5 py-3 font-semibold">Nama Peserta Didik</th>
+              <th class="px-3 py-3 text-center font-semibold">Formatif 1–4</th>
+              <th class="px-3 py-3 text-center font-semibold">Sumatif 1–4</th>
+              <th class="px-3 py-3 text-center font-semibold">STS</th>
+              <th class="px-3 py-3 text-center font-semibold">SAS</th>
+              <th class="px-3 py-3 text-center font-semibold text-emerald-400">Nilai Rapor</th>
+              <th class="px-3.5 py-3 font-semibold">Deskripsi Otomatis (Tertinggi &amp; Terendah)</th>
             </tr>
           </thead>
-          <tbody id="previewTableBody" class="divide-y divide-slate-800 bg-slate-950/50"></tbody>
+          <tbody id="previewTableBody" class="divide-y divide-slate-800/60 bg-slate-900/30"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="text-center text-xs text-slate-500 pt-2 pb-6">
-      SMAN 1 Wongsorejo • Sistem Konversi Olah Nilai Kurikulum Merdeka • <span class="text-slate-400 font-semibold">POWERED BY VERY88</span>
+    <!-- Minimal Footer -->
+    <footer class="pt-4 pb-8 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>SMAN 1 Wongsorejo • Pengolahan Nilai Rapor Kurikulum Merdeka</div>
+      <div class="font-mono-code text-[11px] text-slate-400">POWERED BY VERY88</div>
     </footer>
   </div>
 
@@ -284,7 +436,7 @@
       const originalHtml = btnEl.innerHTML;
 
       btnEl.disabled = true;
-      btnEl.innerHTML = '<span>Mengunduh...</span>';
+      btnEl.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Mengunduh...</span>';
       alertBox.classList.add('hidden');
 
       try {
@@ -307,12 +459,12 @@
         }
 
         triggerBlobDownload(fetchedBlob, cfg.downloadName);
-        alertBox.className = 'mt-3 text-xs rounded-lg px-3.5 py-2.5 border bg-emerald-500/15 border-emerald-400/30 text-emerald-200';
-        alertBox.textContent = `Berhasil mengunduh: ${cfg.downloadName}`;
+        alertBox.className = 'mt-4 text-xs rounded-xl px-4 py-3 border bg-emerald-500/10 border-emerald-500/30 text-emerald-200 flex items-center gap-2';
+        alertBox.innerHTML = `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>Berhasil mengunduh: <strong class="font-mono-code">${cfg.downloadName}</strong></span>`;
         alertBox.classList.remove('hidden');
       } catch (err) {
-        alertBox.className = 'mt-3 text-xs rounded-lg px-3.5 py-2.5 border bg-rose-500/15 border-rose-400/30 text-rose-200';
-        alertBox.textContent = err.message;
+        alertBox.className = 'mt-4 text-xs rounded-xl px-4 py-3 border bg-rose-500/10 border-rose-500/30 text-rose-200 flex items-center gap-2';
+        alertBox.innerHTML = `<svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><span>${escapeHtml(err.message)}</span>`;
         alertBox.classList.remove('hidden');
       } finally {
         btnEl.disabled = false;
@@ -356,6 +508,7 @@
     const NO_FILL = { type: 'none' };
 
     const convertedFiles = [];
+    let currentPreviewState = { fileIdx: null, activeSheet: null };
 
     function clampScore(val) {
       return Math.min(100, Math.max(0, Math.round(val)));
@@ -377,19 +530,18 @@
       if (rawBVal && typeof rawBVal === 'string' && !rawBVal.startsWith('=')) {
         return rawBVal.trim();
       }
-      // Cari dari sheet DataKls10 / DataKls11 / DATA KELAS 12 jika cached result kosong
       const dataSheetName = wb.worksheets.find(ws =>
         ws.name.toLowerCase().includes('data')
       )?.name;
       if (!dataSheetName) return '';
 
       const wsData = wb.getWorksheet(dataSheetName);
-      const suffix = sheetName.split('.')[1]; // '1', '2', '3', '4'
-      const colMap = { '1': 3, '2': 7, '3': 11, '4': 15 }; // C, G, K, O
+      const suffix = sheetName.split('.')[1];
+      const colMap = { '1': 3, '2': 7, '3': 11, '4': 15 };
       const nameCol = colMap[suffix];
       if (!nameCol) return '';
 
-      const dataRow = rowIdx - 7; // baris 10 -> baris 3
+      const dataRow = rowIdx - 7;
       const val = extractRawValue(wsData.getCell(dataRow, nameCol));
       return val ? String(val).trim() : '';
     }
@@ -409,7 +561,6 @@
       const valid = [];
       for (let i = 0; i < 10; i++) {
         if (typeof tpScores[i] === 'number' && !isNaN(tpScores[i])) {
-          // Tie-breaker identik dengan rumus Excel (10^-6 * index)
           valid.push({
             idx: i,
             score: tpScores[i] - (i + 1) * 1e-6,
@@ -440,7 +591,6 @@
       const wb = new ExcelJS.Workbook();
       await wb.xlsx.load(arrayBuffer);
 
-      // Identifikasi sheet kelas utama (10.1..10.4, 11.1..11.4, 12.1..12.4)
       const classSheets = wb.worksheets
         .map(ws => ws.name)
         .filter(name => /^(10|11|12)\.[1-9]$/.test(name));
@@ -458,15 +608,13 @@
         const tpTexts = resolveTpTexts(wb, ws, firstSheetName);
         const sheetRows = [];
 
-        // Kembalikan catatan instruksi atas ke format input normal
         ws.getCell('A2').value = 'HANYA BAGIAN BLOK KUNING YANG BOLEH DI ISI';
 
         for (let r = 10; r <= 45; r++) {
-          const seqNo = r - 9; // 1..36
-          const modIdx = (seqNo - 1) % 4; // 0..3
+          const seqNo = r - 9;
+          const modIdx = (seqNo - 1) % 4;
           const studentName = resolveStudentName(wb, sName, r, extractRawValue(ws.getCell(`B${r}`)));
 
-          // Cek apakah W{r} berisi nilai rapor input
           const rawW = extractRawValue(ws.getCell(`W${r}`));
           const numericW =
             rawW !== null && rawW !== '' && !isNaN(Number(rawW)) ? Number(rawW) : null;
@@ -477,16 +625,12 @@
           let sasVal = null;
 
           if (studentName && numericW !== null) {
-            // Hitung komponen Formatif TP.1..TP.4
             fmtVals = FORMATIF_OFFSETS.map(offsets => clampScore(numericW + offsets[modIdx]));
-            // Hitung komponen Sumatif TP.1..TP.4
             sumVals = SUMATIF_OFFSETS.map(offsets => clampScore(numericW + offsets[modIdx]));
-            // Hitung STS & SAS
             stsVal = clampScore(numericW + (seqNo % 2 === 1 ? -1 : 1));
             sasVal = clampScore(numericW + (seqNo % 2 === 1 ? 1 : -1));
             totalConvertedStudents++;
           } else if (studentName) {
-            // Jika W kosong namun sudah ada angka statis di D..G / J..M / U / V, pertahankan!
             const existingFmt = ['D', 'E', 'F', 'G'].map(c => extractRawValue(ws.getCell(`${c}${r}`)));
             const existingSum = ['J', 'K', 'L', 'M'].map(c => extractRawValue(ws.getCell(`${c}${r}`)));
             const existingSts = extractRawValue(ws.getCell(`U${r}`));
@@ -498,7 +642,6 @@
             if (typeof existingSas === 'number') sasVal = existingSas;
           }
 
-          // Tulis angka statis ke kolom komponen kuning (Formatif D..H, Sumatif J..S, STS U, SAS V)
           ['D', 'E', 'F', 'G'].forEach((col, i) => {
             const cell = ws.getCell(`${col}${r}`);
             cell.value = typeof fmtVals[i] === 'number' ? fmtVals[i] : null;
@@ -526,7 +669,6 @@
           cellV.value = typeof sasVal === 'number' ? sasVal : null;
           cellV.fill = YELLOW_FILL;
 
-          // Pulihkan rumus alur maju standar (dengan IFERROR) untuk I, T, W, AA, X
           ws.getCell(`I${r}`).value = {
             formula: `IF(B${r}="","",IFERROR(ROUND(AVERAGE(D${r}:H${r}),0),""))`
           };
@@ -546,7 +688,6 @@
             formula: `IF(AA${r}="","",IFERROR(RANK(AA${r},$AA$10:$AA$45,0)+COUNTIF($AA$10:AA${r},AA${r})-1,""))`
           };
 
-          // Data untuk pratinjau tabel web
           if (studentName) {
             const validSums = sumVals.filter(v => typeof v === 'number');
             const avgSum =
@@ -636,7 +777,7 @@
 
       for (const file of files) {
         const loadingCard = document.createElement('div');
-        loadingCard.className = 'rounded-xl bg-slate-900/70 border border-slate-700/70 p-4 text-xs text-sky-300 flex items-center gap-3';
+        loadingCard.className = 'rounded-xl bg-slate-900/80 border border-slate-800 p-4 text-xs text-sky-300 flex items-center gap-3';
         loadingCard.innerHTML = `<span class="w-4 h-4 border-2 border-sky-400 border-t-transparent rounded-full animate-spin"></span><span>Memproses <strong>${escapeHtml(file.name)}</strong>...</span>`;
         resultsContainer.prepend(loadingCard);
 
@@ -649,7 +790,7 @@
             openPreview(idx, item.classSheets[0]);
           }
         } catch (err) {
-          loadingCard.className = 'rounded-xl bg-rose-500/15 border border-rose-400/30 p-4 text-xs text-rose-200';
+          loadingCard.className = 'rounded-xl bg-rose-500/10 border border-rose-500/30 p-4 text-xs text-rose-200';
           loadingCard.textContent = `Gagal memproses ${file.name}: ${err.message}`;
         }
       }
@@ -664,35 +805,38 @@
     function renderResultCard(item, idx) {
       const resultsContainer = document.getElementById('resultsContainer');
       const card = document.createElement('div');
-      card.className = 'rounded-xl bg-slate-900/80 border border-slate-700/80 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
+      card.className = 'rounded-xl bg-slate-900/75 border border-slate-800 hover:border-slate-700 transition p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5';
       card.innerHTML = `
-        <div>
+        <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 rounded">
-              Siap Impor E-Rapor
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-md">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              Siap E-Rapor
             </span>
-            <span class="text-sm font-bold text-white">${escapeHtml(item.outputFilename)}</span>
+            <span class="text-sm font-bold text-white truncate">${escapeHtml(item.outputFilename)}</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">
-            Sumber: <span class="text-slate-300">${escapeHtml(item.originalName)}</span> •
-            Sheet: <span class="text-sky-300 font-medium">${item.classSheets.join(', ')}</span> •
-            Siswa terkonversi: <span class="text-emerald-300 font-semibold">${item.totalConvertedStudents} siswa</span>
+          <p class="text-xs text-slate-400 mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>Sumber: <span class="text-slate-300">${escapeHtml(item.originalName)}</span></span>
+            <span class="text-slate-700">•</span>
+            <span>Rombel: <span class="font-mono-code text-sky-300">${item.classSheets.join(', ')}</span></span>
+            <span class="text-slate-700">•</span>
+            <span>Terkonversi: <span class="text-emerald-300 font-semibold">${item.totalConvertedStudents} siswa</span></span>
           </p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onclick="openPreview(${idx}, '${item.classSheets[0]}')"
-            class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 cursor-pointer"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition"
           >
             Pratinjau
           </button>
           <button
             type="button"
             onclick="downloadSingle(${idx})"
-            class="glow-btn px-4 py-2 rounded-lg text-xs font-bold text-white cursor-pointer flex items-center gap-1.5"
+            class="btn-primary px-4 py-2 rounded-lg text-xs font-bold text-white cursor-pointer flex items-center gap-1.5"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
             </svg>
             <span>Download .xlsx</span>
@@ -722,47 +866,74 @@
       const item = convertedFiles[fileIdx];
       if (!item) return;
 
+      currentPreviewState = { fileIdx, activeSheet };
+
       const section = document.getElementById('previewSection');
       const title = document.getElementById('previewTitle');
       const subtitle = document.getElementById('previewSubtitle');
       const tabs = document.getElementById('previewTabs');
-      const tbody = document.getElementById('previewTableBody');
+      const searchInput = document.getElementById('previewSearchInput');
+
+      if (searchInput) searchInput.value = '';
 
       section.classList.remove('hidden');
       title.textContent = `Pratinjau: ${item.outputFilename}`;
-      subtitle.textContent = `Verifikasi hasil pecahan komponen (Formatif, Sumatif, STS, SAS) dan kalkulasi maju Nilai Rapor pada sheet ${activeSheet}.`;
+      subtitle.textContent = `Verifikasi hasil pecahan komponen (Formatif, Sumatif, STS, SAS) & kalkulasi maju Nilai Rapor — Sheet ${activeSheet}.`;
 
       tabs.innerHTML = item.classSheets
         .map(sName => {
           const isActive = sName === activeSheet;
-          return `<button type="button" onclick="openPreview(${fileIdx}, '${sName}')" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+          return `<button type="button" onclick="openPreview(${fileIdx}, '${sName}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
             isActive
-              ? 'bg-sky-600 text-white shadow'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
+              ? 'bg-sky-600 text-white shadow-sm'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
           }">Kelas ${sName}</button>`;
         })
         .join('');
 
-      const rows = item.previewData[activeSheet] || [];
+      renderPreviewTableRows(item.previewData[activeSheet] || [], activeSheet);
+    }
+
+    function filterPreviewRows() {
+      const { fileIdx, activeSheet } = currentPreviewState;
+      if (fileIdx === null || !activeSheet) return;
+      const item = convertedFiles[fileIdx];
+      if (!item) return;
+
+      const query = (document.getElementById('previewSearchInput')?.value || '').trim().toLowerCase();
+      const allRows = item.previewData[activeSheet] || [];
+      const filtered = query
+        ? allRows.filter(r => r.name.toLowerCase().includes(query))
+        : allRows;
+
+      renderPreviewTableRows(filtered, activeSheet);
+    }
+
+    function renderPreviewTableRows(rows, activeSheet) {
+      const tbody = document.getElementById('previewTableBody');
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Belum ada data siswa pada sheet ${activeSheet}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Tidak ada data siswa yang cocok pada sheet ${activeSheet}.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows
         .map(
           r => `
-          <tr class="hover:bg-slate-900/70">
-            <td class="px-3 py-2 text-slate-400">${r.no}</td>
-            <td class="px-3 py-2 font-medium text-white whitespace-nowrap">${escapeHtml(r.name)}</td>
-            <td class="px-2.5 py-2 text-center text-slate-300 whitespace-nowrap">${r.fmt}</td>
-            <td class="px-2.5 py-2 text-center text-sky-300 font-medium whitespace-nowrap">${r.sum}</td>
-            <td class="px-2.5 py-2 text-center text-slate-300">${r.sts}</td>
-            <td class="px-2.5 py-2 text-center text-slate-300">${r.sas}</td>
-            <td class="px-2.5 py-2 text-center font-extrabold text-emerald-300">${r.rapor}</td>
-            <td class="px-3 py-2 text-[11px] text-slate-400 max-w-md">
-              <div><span class="text-emerald-400 font-semibold">Tinggi:</span> ${escapeHtml(r.desc.highest)}</div>
-              <div><span class="text-amber-400 font-semibold">Rendah:</span> ${escapeHtml(r.desc.lowest)}</div>
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-3.5 py-2.5 font-mono-code text-[11px] text-slate-500">${r.no}</td>
+            <td class="px-3.5 py-2.5 font-medium text-slate-100 whitespace-nowrap">${escapeHtml(r.name)}</td>
+            <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-slate-400 whitespace-nowrap">${r.fmt}</td>
+            <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-sky-300 font-medium whitespace-nowrap">${r.sum}</td>
+            <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-slate-300">${r.sts}</td>
+            <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-slate-300">${r.sas}</td>
+            <td class="px-3 py-2.5 text-center">
+              <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-md font-mono-code text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                ${r.rapor}
+              </span>
+            </td>
+            <td class="px-3.5 py-2.5 text-[11px] text-slate-400 max-w-md leading-relaxed">
+              <div class="truncate" title="${escapeHtml(r.desc.highest)}"><span class="text-emerald-400 font-semibold">Tertinggi:</span> ${escapeHtml(r.desc.highest)}</div>
+              <div class="truncate" title="${escapeHtml(r.desc.lowest)}"><span class="text-amber-400 font-semibold">Terendah:</span> ${escapeHtml(r.desc.lowest)}</div>
             </td>
           </tr>
         `
