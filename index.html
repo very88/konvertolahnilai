@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Konverter Olah Nilai Rapor Kurmer — SMAN 1 Wongsorejo</title>
+  <title>Konverter Olah Nilai &amp; Leger Rapor Kurmer — SMAN 1 Wongsorejo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -119,6 +119,18 @@
       box-shadow: 0 10px 25px -4px rgba(37, 99, 235, 0.65);
     }
 
+    .btn-indigo {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      box-shadow: 0 6px 20px -4px rgba(79, 70, 229, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+    }
+
+    .btn-indigo:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px -4px rgba(79, 70, 229, 0.65);
+    }
+
     .btn-emerald {
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       box-shadow: 0 6px 20px -4px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -128,6 +140,24 @@
     .btn-emerald:hover {
       filter: brightness(1.07);
       transform: translateY(-1px);
+    }
+
+    .mode-tab {
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab-active-rapor {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2) 0%, rgba(37, 99, 235, 0.25) 100%);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+      box-shadow: 0 4px 16px -4px rgba(14, 165, 233, 0.35);
+    }
+
+    .mode-tab-active-leger {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(79, 70, 229, 0.28) 100%);
+      border-color: rgba(129, 140, 248, 0.48);
+      color: #ffffff;
+      box-shadow: 0 4px 16px -4px rgba(99, 102, 241, 0.35);
     }
 
     ::-webkit-scrollbar {
@@ -183,295 +213,526 @@
 
   <main class="max-w-6xl mx-auto px-4 py-8 sm:py-10 sm:px-6 lg:px-8">
     <!-- Hero Section -->
-    <header class="max-w-3xl mb-7">
+    <header class="max-w-3xl mb-6">
       <div class="inline-flex items-center gap-2 text-xs font-medium text-sky-400 mb-2.5">
         <span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20 font-mono-code">E-RAPOR KURMER</span>
         <span class="text-slate-600">•</span>
-        <span class="text-slate-400">Reverse-to-Forward Spreadsheet Engine</span>
+        <span class="text-slate-400">Reverse-to-Forward &amp; Leger Ranking Engine</span>
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-        Konverter Olah Nilai Rapor <span class="bg-gradient-to-r from-sky-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">Kurikulum Merdeka</span>
+        Olah Nilai Rapor &amp; <span class="bg-gradient-to-r from-sky-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">Peringkat Leger Kurmer</span>
       </h1>
       <p class="mt-3 text-sm sm:text-[15px] text-slate-400 leading-relaxed">
-        Unduh template input <strong>Logika Terbalik</strong> (cukup ketik Nilai Rapor akhir pada kolom W), lalu konversikan kembali ke <strong>Format Hitung Maju Standar</strong> siap impor E-Rapor tanpa mengubah daftar siswa maupun Tujuan Pembelajaran Anda.
+        Kelola pengolahan nilai rapor dengan <strong>Logika Terbalik</strong> untuk guru mata pelajaran, serta hitung otomatis <strong>Jumlah Nilai &amp; Peringkat Siswa</strong> pada leger E-Rapor untuk wali kelas.
       </p>
     </header>
 
-    <!-- Panduan Singkat Penggunaan (4 Langkah) -->
-    <section class="panel-card rounded-2xl p-5 sm:p-6 mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-2">
-          <div class="w-6 h-6 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-          </div>
-          <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Panduan Singkat Penggunaan</h2>
-        </div>
-        <span class="text-[11px] text-slate-400">Alur kerja 4 langkah praktis untuk Guru Mata Pelajaran</span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <!-- Langkah 1 -->
-        <div class="guide-step rounded-xl p-3.5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">LANGKAH 1</span>
-            <span class="text-xs font-bold text-white">Download Template</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Pilih dan unduh file template <strong class="text-slate-200">Logika Terbalik</strong> sesuai jenjang kelas mengajar Anda (Kelas 10, 11, atau 12) pada Bagian 01.
-          </p>
-        </div>
-
-        <!-- Langkah 2 -->
-        <div class="guide-step rounded-xl p-3.5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25">LANGKAH 2</span>
-            <span class="text-xs font-bold text-white">Isi Nilai Rapor &amp; TP</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Buka Excel, isi identitas mapel, <strong class="text-slate-200">4 Tujuan Pembelajaran</strong> di kolom <code class="font-mono-code text-sky-300">AD</code>, lalu cukup ketik <strong class="text-slate-200">Nilai Rapor</strong> di blok kuning kolom <code class="font-mono-code text-amber-300">W</code> dan simpan.
-          </p>
-        </div>
-
-        <!-- Langkah 3 -->
-        <div class="guide-step rounded-xl p-3.5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">LANGKAH 3</span>
-            <span class="text-xs font-bold text-white">Upload Ulang File</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Unggah kembali file Excel yang sudah terisi ke kotak <strong class="text-slate-200">Bagian 02</strong> di bawah. Sistem otomatis membekukan pecahan Formatif, Sumatif, STS, &amp; SAS.
-          </p>
-        </div>
-
-        <!-- Langkah 4 -->
-        <div class="guide-step rounded-xl p-3.5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">LANGKAH 4</span>
-            <span class="text-xs font-bold text-white">Download Versi Normal</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Klik <strong class="text-emerald-300">Download .xlsx</strong> untuk mengunduh file berumus hitung maju standar. Buka sheet <code class="font-mono-code text-emerald-300">NR</code> lalu <em>paste value</em> ke E-Rapor.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Step 1: Download Template Logika Terbalik -->
-    <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
-        <div>
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-500/15 text-amber-300 font-mono-code text-xs font-bold border border-amber-500/30">01</span>
-            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Unduh Template Kosong (Logika Terbalik)</h2>
-          </div>
-          <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
-            File otomatis disimpan dengan penamaan standar <code class="font-mono-code text-[11px] text-amber-300/90 bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">Template_Olah_Nilai_Rapor_Kelas_XX_Logika_Terbalik.xlsx</code>
-          </p>
-        </div>
-        <div class="text-[11px] text-slate-400 flex items-center gap-1.5 sm:pl-0 pl-8">
-          <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>4 TP Formatif + 4 TP Sumatif + STS &amp; SAS</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- Kelas 10 -->
-        <div class="template-tile rounded-xl p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400">
-                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-                FASE E • KELAS 10
-              </span>
-              <span class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">10.1 – 10.4</span>
-            </div>
-            <h3 class="text-sm font-bold text-white mb-1">Rombel Kelas X</h3>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Cukup isi Nilai Rapor di blok kuning Kolom W, otomatis terpecah proporsional ke seluruh komponen asesmen.
-            </p>
-          </div>
-          <button
-            type="button"
-            onclick="downloadTemplate('10', this)"
-            class="w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-slate-800/90 hover:bg-sky-600 border border-slate-700/80 hover:border-sky-400/80 transition flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-            </svg>
-            <span>Download Template Kelas 10</span>
-          </button>
-        </div>
-
-        <!-- Kelas 11 -->
-        <div class="template-tile rounded-xl p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400">
-                <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
-                FASE F • KELAS 11
-              </span>
-              <span class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">11.1 – 11.4</span>
-            </div>
-            <h3 class="text-sm font-bold text-white mb-1">Rombel Kelas XI</h3>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Cukup isi Nilai Rapor di blok kuning Kolom W, otomatis terpecah proporsional ke seluruh komponen asesmen.
-            </p>
-          </div>
-          <button
-            type="button"
-            onclick="downloadTemplate('11', this)"
-            class="w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-slate-800/90 hover:bg-indigo-600 border border-slate-700/80 hover:border-indigo-400/80 transition flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-            </svg>
-            <span>Download Template Kelas 11</span>
-          </button>
-        </div>
-
-        <!-- Kelas 12 -->
-        <div class="template-tile rounded-xl p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                FASE F • KELAS 12
-              </span>
-              <span class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">12.1 – 12.4</span>
-            </div>
-            <h3 class="text-sm font-bold text-white mb-1">Rombel Kelas XII</h3>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Cukup isi Nilai Rapor di blok kuning Kolom W, otomatis terpecah proporsional ke seluruh komponen asesmen.
-            </p>
-          </div>
-          <button
-            type="button"
-            onclick="downloadTemplate('12', this)"
-            class="w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-slate-800/90 hover:bg-emerald-600 border border-slate-700/80 hover:border-emerald-400/80 transition flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-            </svg>
-            <span>Download Template Kelas 12</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="templateAlert" class="hidden mt-4 text-xs rounded-xl px-4 py-3 border"></div>
-    </section>
-
-    <!-- Step 2: Upload & Convert Back to Standard Forward Formula -->
-    <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
-        <div>
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-sky-500/15 text-sky-300 font-mono-code text-xs font-bold border border-sky-500/30">02</span>
-            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Konversi ke Format Hitung Maju Standar (.xlsx)</h2>
-          </div>
-          <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
-            Unggah satu atau beberapa file Excel hasil isian Anda untuk membekukan angka komponen dan memulihkan rumus standar.
-          </p>
-        </div>
-
-        <button
-          id="btnDownloadAll"
-          type="button"
-          onclick="downloadAllZip()"
-          class="hidden btn-emerald text-white text-xs font-bold px-4 py-2.5 rounded-xl items-center gap-2 cursor-pointer self-start sm:self-center"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-          </svg>
-          <span>Unduh Semua (.ZIP)</span>
-        </button>
-      </div>
-
-      <!-- Dropzone -->
-      <div
-        id="dropzone"
-        onclick="document.getElementById('fileInput').click()"
-        class="dropzone-shell rounded-2xl py-10 px-6 text-center cursor-pointer group"
+    <!-- Mode Switcher Tabs -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7">
+      <button
+        id="tabBtnRapor"
+        type="button"
+        onclick="switchAppMode('rapor')"
+        class="mode-tab mode-tab-active-rapor rounded-2xl p-4 border border-slate-800 bg-slate-900/50 text-left cursor-pointer flex items-start gap-3.5"
       >
-        <input id="fileInput" type="file" accept=".xlsx" multiple class="hidden" />
-        <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700/80 group-hover:border-sky-400/50 group-hover:bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto mb-3.5 transition">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
           </svg>
         </div>
-        <p class="text-sm font-semibold text-white group-hover:text-sky-200 transition">
-          Pilih file Excel (.xlsx) atau seret &amp; lepas ke area ini
-        </p>
-        <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
-          Mendukung multi-file (Kelas 10, 11, 12) sekaligus. Seluruh isian TP, identitas mapel, dan nilai siswa dipertahankan utuh.
-        </p>
-      </div>
-
-      <!-- Converted Files List -->
-      <div id="resultsContainer" class="mt-6 space-y-3 hidden"></div>
-    </section>
-
-    <!-- Preview Section -->
-    <section id="previewSection" class="hidden panel-card rounded-2xl p-5 sm:p-7 mb-6">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-800/80">
         <div>
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <h3 id="previewTitle" class="text-base font-bold text-white tracking-tight">Pratinjau Hasil Konversi</h3>
+            <span class="text-sm font-bold text-white">1. Konverter Olah Nilai Rapor</span>
+            <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">Guru Mapel</span>
           </div>
-          <p id="previewSubtitle" class="text-xs text-slate-400 mt-1"></p>
+          <p class="text-xs text-slate-400 mt-1">
+            Unduh template logika terbalik (isi kolom W) &amp; konversi kembali ke format hitung maju standar E-Rapor.
+          </p>
+        </div>
+      </button>
+
+      <button
+        id="tabBtnLeger"
+        type="button"
+        onclick="switchAppMode('leger')"
+        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3.5"
+      >
+        <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-white">2. Hitung Jumlah &amp; Peringkat Leger</span>
+            <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Wali Kelas</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            Unggah file leger E-Rapor mentah (<code class="text-indigo-300">f_leger_*.xlsx</code>) untuk otomatis menambahkan kolom Jumlah Nilai &amp; Peringkat.
+          </p>
+        </div>
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL MODE 1: KONVERTER OLAH NILAI RAPOR (FITUR ASLI LENGKAP)         -->
+    <!-- ===================================================================== -->
+    <div id="raporModeContainer">
+      <!-- Panduan Singkat Penggunaan (4 Langkah) -->
+      <section class="panel-card rounded-2xl p-5 sm:p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Panduan Singkat Penggunaan</h2>
+          </div>
+          <span class="text-[11px] text-slate-400">Alur kerja 4 langkah praktis untuk Guru Mata Pelajaran</span>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <!-- Quick Search Input -->
-          <div class="relative">
-            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Langkah 1 -->
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">LANGKAH 1</span>
+              <span class="text-xs font-bold text-white">Download Template</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Pilih dan unduh file template <strong class="text-slate-200">Logika Terbalik</strong> sesuai jenjang kelas mengajar Anda (Kelas 10, 11, atau 12) pada Bagian 01.
+            </p>
+          </div>
+
+          <!-- Langkah 2 -->
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25">LANGKAH 2</span>
+              <span class="text-xs font-bold text-white">Isi Nilai Rapor &amp; TP</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Buka Excel, isi identitas mapel, <strong class="text-slate-200">4 Tujuan Pembelajaran</strong> di kolom <code class="font-mono-code text-sky-300">AD</code>, lalu cukup ketik <strong class="text-slate-200">Nilai Rapor</strong> di blok kuning kolom <code class="font-mono-code text-amber-300">W</code> dan simpan.
+            </p>
+          </div>
+
+          <!-- Langkah 3 -->
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">LANGKAH 3</span>
+              <span class="text-xs font-bold text-white">Upload Ulang File</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Unggah kembali file Excel yang sudah terisi ke kotak <strong class="text-slate-200">Bagian 02</strong> di bawah. Sistem otomatis membekukan pecahan Formatif, Sumatif, STS, &amp; SAS.
+            </p>
+          </div>
+
+          <!-- Langkah 4 -->
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">LANGKAH 4</span>
+              <span class="text-xs font-bold text-white">Download Versi Normal</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Klik <strong class="text-emerald-300">Download .xlsx</strong> untuk mengunduh file berumus hitung maju standar. Buka sheet <code class="font-mono-code text-emerald-300">NR</code> lalu <em>paste value</em> ke E-Rapor.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 1: Download Template Logika Terbalik -->
+      <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-500/15 text-amber-300 font-mono-code text-xs font-bold border border-amber-500/30">01</span>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Unduh Template Kosong (Logika Terbalik)</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
+              File otomatis disimpan dengan penamaan standar <code class="font-mono-code text-[11px] text-amber-300/90 bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">Template_Olah_Nilai_Rapor_Kelas_XX_Logika_Terbalik.xlsx</code>
+            </p>
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center gap-1.5 sm:pl-0 pl-8">
+            <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <input
-              id="previewSearchInput"
-              type="text"
-              placeholder="Cari nama siswa..."
-              oninput="filterPreviewRows()"
-              class="w-full sm:w-48 pl-8 pr-3 py-1.5 rounded-lg text-xs bg-slate-950/90 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500/60"
-            />
+            <span>4 TP Formatif + 4 TP Sumatif + STS &amp; SAS</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Kelas 10 -->
+          <div class="template-tile rounded-xl p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400">
+                  <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                  FASE E • KELAS 10
+                </span>
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">10.1 – 10.4</span>
+              </div>
+              <h3 class="text-sm font-bold text-white mb-1">Rombel Kelas X</h3>
+              <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                Cukup isi Nilai Rapor di blok kuning Kolom W, otomatis terpecah proporsional ke seluruh komponen asesmen.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="downloadTemplate('10', this)"
+              class="w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-slate-800/90 hover:bg-sky-600 border border-slate-700/80 hover:border-sky-400/80 transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              <span>Download Template Kelas 10</span>
+            </button>
           </div>
 
-          <!-- Class Sheet Tabs -->
-          <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800/80" id="previewTabs"></div>
-        </div>
-      </div>
+          <!-- Kelas 11 -->
+          <div class="template-tile rounded-xl p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400">
+                  <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                  FASE F • KELAS 11
+                </span>
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">11.1 – 11.4</span>
+              </div>
+              <h3 class="text-sm font-bold text-white mb-1">Rombel Kelas XI</h3>
+              <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                Cukup isi Nilai Rapor di blok kuning Kolom W, otomatis terpecah proporsional ke seluruh komponen asesmen.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="downloadTemplate('11', this)"
+              class="w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-slate-800/90 hover:bg-indigo-600 border border-slate-700/80 hover:border-indigo-400/80 transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              <span>Download Template Kelas 11</span>
+            </button>
+          </div>
 
-      <div class="overflow-x-auto rounded-xl border border-slate-800/90">
-        <table class="min-w-full text-xs text-left">
-          <thead class="bg-slate-950/95 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-            <tr>
-              <th class="px-3.5 py-3 font-semibold">No</th>
-              <th class="px-3.5 py-3 font-semibold">Nama Peserta Didik</th>
-              <th class="px-3 py-3 text-center font-semibold">Formatif 1–4</th>
-              <th class="px-3 py-3 text-center font-semibold">Sumatif 1–4</th>
-              <th class="px-3 py-3 text-center font-semibold">STS</th>
-              <th class="px-3 py-3 text-center font-semibold">SAS</th>
-              <th class="px-3 py-3 text-center font-semibold text-emerald-400">Nilai Rapor</th>
-              <th class="px-3.5 py-3 font-semibold">Deskripsi Otomatis (Tertinggi &amp; Terendah)</th>
-            </tr>
-          </thead>
-          <tbody id="previewTableBody" class="divide-y divide-slate-800/60 bg-slate-900/30"></tbody>
-        </table>
-      </div>
-    </section>
+          <!-- Kelas 12 -->
+          <div class="template-tile rounded-xl p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  FASE F • KELAS 12
+                </span>
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">12.1 – 12.4</span>
+              </div>
+              <h3 class="text-sm font-bold text-white mb-1">Rombel Kelas XII</h3>
+              <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                Cukup isi Nilai Rapor di blok kuning Kolom W, otomatis terpecah proporsional ke seluruh komponen asesmen.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="downloadTemplate('12', this)"
+              class="w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold text-white bg-slate-800/90 hover:bg-emerald-600 border border-slate-700/80 hover:border-emerald-400/80 transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              <span>Download Template Kelas 12</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="templateAlert" class="hidden mt-4 text-xs rounded-xl px-4 py-3 border"></div>
+      </section>
+
+      <!-- Step 2: Upload & Convert Back to Standard Forward Formula -->
+      <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-sky-500/15 text-sky-300 font-mono-code text-xs font-bold border border-sky-500/30">02</span>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Konversi ke Format Hitung Maju Standar (.xlsx)</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
+              Unggah satu atau beberapa file Excel hasil isian Anda untuk membekukan angka komponen dan memulihkan rumus standar.
+            </p>
+          </div>
+
+          <button
+            id="btnDownloadAll"
+            type="button"
+            onclick="downloadAllZip()"
+            class="hidden btn-emerald text-white text-xs font-bold px-4 py-2.5 rounded-xl items-center gap-2 cursor-pointer self-start sm:self-center"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Unduh Semua (.ZIP)</span>
+          </button>
+        </div>
+
+        <!-- Dropzone -->
+        <div
+          id="dropzone"
+          onclick="document.getElementById('fileInput').click()"
+          class="dropzone-shell rounded-2xl py-10 px-6 text-center cursor-pointer group"
+        >
+          <input id="fileInput" type="file" accept=".xlsx" multiple class="hidden" />
+          <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700/80 group-hover:border-sky-400/50 group-hover:bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto mb-3.5 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-white group-hover:text-sky-200 transition">
+            Pilih file Excel (.xlsx) atau seret &amp; lepas ke area ini
+          </p>
+          <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
+            Mendukung multi-file (Kelas 10, 11, 12) sekaligus. Seluruh isian TP, identitas mapel, dan nilai siswa dipertahankan utuh.
+          </p>
+        </div>
+
+        <!-- Converted Files List -->
+        <div id="resultsContainer" class="mt-6 space-y-3 hidden"></div>
+      </section>
+
+      <!-- Preview Section -->
+      <section id="previewSection" class="hidden panel-card rounded-2xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-800/80">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <h3 id="previewTitle" class="text-base font-bold text-white tracking-tight">Pratinjau Hasil Konversi</h3>
+            </div>
+            <p id="previewSubtitle" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <!-- Quick Search Input -->
+            <div class="relative">
+              <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+              <input
+                id="previewSearchInput"
+                type="text"
+                placeholder="Cari nama siswa..."
+                oninput="filterPreviewRows()"
+                class="w-full sm:w-48 pl-8 pr-3 py-1.5 rounded-lg text-xs bg-slate-950/90 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500/60"
+              />
+            </div>
+
+            <!-- Class Sheet Tabs -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800/80" id="previewTabs"></div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800/90">
+          <table class="min-w-full text-xs text-left">
+            <thead class="bg-slate-950/95 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+              <tr>
+                <th class="px-3.5 py-3 font-semibold">No</th>
+                <th class="px-3.5 py-3 font-semibold">Nama Peserta Didik</th>
+                <th class="px-3 py-3 text-center font-semibold">Formatif 1–4</th>
+                <th class="px-3 py-3 text-center font-semibold">Sumatif 1–4</th>
+                <th class="px-3 py-3 text-center font-semibold">STS</th>
+                <th class="px-3 py-3 text-center font-semibold">SAS</th>
+                <th class="px-3 py-3 text-center font-semibold text-emerald-400">Nilai Rapor</th>
+                <th class="px-3.5 py-3 font-semibold">Deskripsi Otomatis (Tertinggi &amp; Terendah)</th>
+              </tr>
+            </thead>
+            <tbody id="previewTableBody" class="divide-y divide-slate-800/60 bg-slate-900/30"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL MODE 2: PENGOLAH LEGER (JUMLAH NILAI & PERINGKAT OTOMATIS)      -->
+    <!-- ===================================================================== -->
+    <div id="legerModeContainer" class="hidden">
+      <!-- Panduan Singkat Leger -->
+      <section class="panel-card rounded-2xl p-5 sm:p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Cara Kerja Pengolah Leger E-Rapor</h2>
+          </div>
+          <span class="text-[11px] text-slate-400">Mendukung Leger Kelas X, XI, maupun XII secara dinamis</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">OTOMATIS 1</span>
+              <span class="text-xs font-bold text-white">Deteksi Mapel &amp; Siswa</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Membaca seluruh kolom mata pelajaran mulai dari kolom <code class="font-mono-code text-indigo-300">E</code> hingga sebelum <strong class="text-slate-200">Ketidakhadiran</strong>, serta menyesuaikan jumlah siswa di tiap kelas secara otomatis.
+            </p>
+          </div>
+
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">OTOMATIS 2</span>
+              <span class="text-xs font-bold text-white">Filter Duplikat IPA / IPS</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Jika pada leger terdapat kolom <strong class="text-slate-200">IPA</strong> atau <strong class="text-slate-200">IPS</strong> ganda/kosong (seperti pada leger Kelas X), sistem hanya menghitung kolom <strong class="text-amber-300">IPA &amp; IPS yang pertama</strong>.
+            </p>
+          </div>
+
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">OTOMATIS 3</span>
+              <span class="text-xs font-bold text-white">Sisipkan Jumlah &amp; Peringkat</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Menyisipkan 2 kolom baru (<strong class="text-emerald-300">JUMLAH NILAI</strong> &amp; <strong class="text-emerald-300">PERINGKAT</strong>) berumus Excel aktif (<code class="font-mono-code text-emerald-300">=SUM</code> &amp; <code class="font-mono-code text-emerald-300">=RANK</code>) tanpa merusak format <em>merged cells</em> leger.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Upload Leger Section -->
+      <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-indigo-500/15 text-indigo-300 font-mono-code text-xs font-bold border border-indigo-500/30">LG</span>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Unggah File Leger Nilai Rapor (.xlsx)</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
+              Unggah satu atau banyak file leger kelas sekaligus (contoh: <code class="font-mono-code text-indigo-300">f_leger_X 4.xlsx</code>, <code class="font-mono-code text-indigo-300">f_leger_XI 1.xlsx</code>).
+            </p>
+          </div>
+
+          <button
+            id="btnDownloadAllLeger"
+            type="button"
+            onclick="downloadAllLegerZip()"
+            class="hidden btn-emerald text-white text-xs font-bold px-4 py-2.5 rounded-xl items-center gap-2 cursor-pointer self-start sm:self-center"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Unduh Semua Leger (.ZIP)</span>
+          </button>
+        </div>
+
+        <!-- Leger Dropzone -->
+        <div
+          id="legerDropzone"
+          onclick="document.getElementById('legerFileInput').click()"
+          class="dropzone-shell rounded-2xl py-10 px-6 text-center cursor-pointer group"
+        >
+          <input id="legerFileInput" type="file" accept=".xlsx" multiple class="hidden" />
+          <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700/80 group-hover:border-indigo-400/50 group-hover:bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto mb-3.5 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-white group-hover:text-indigo-200 transition">
+            Pilih file Leger Excel (.xlsx) atau seret &amp; lepas ke area ini
+          </p>
+          <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
+            Otomatis menghitung Jumlah Nilai &amp; Peringkat siswa serta menggeser kolom Ketidakhadiran dan Ekstrakurikuler dengan rapi.
+          </p>
+        </div>
+
+        <!-- Converted Leger Files List -->
+        <div id="legerResultsContainer" class="mt-6 space-y-3 hidden"></div>
+      </section>
+
+      <!-- Leger Preview Section -->
+      <section id="legerPreviewSection" class="hidden panel-card rounded-2xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-800/80">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+              <h3 id="legerPreviewTitle" class="text-base font-bold text-white tracking-tight">Pratinjau Peringkat Leger</h3>
+            </div>
+            <p id="legerPreviewSubtitle" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <!-- Quick Search Input -->
+            <div class="relative">
+              <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+              <input
+                id="legerSearchInput"
+                type="text"
+                placeholder="Cari nama siswa..."
+                oninput="filterLegerPreviewRows()"
+                class="w-full sm:w-52 pl-8 pr-3 py-1.5 rounded-lg text-xs bg-slate-950/90 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500/60"
+              />
+            </div>
+
+            <button
+              type="button"
+              onclick="toggleLegerSortOrder()"
+              id="btnToggleLegerSort"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-700/80 cursor-pointer transition"
+            >
+              Urutkan: Peringkat 1 → Terakhir
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800/90">
+          <table class="min-w-full text-xs text-left">
+            <thead class="bg-slate-950/95 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+              <tr>
+                <th class="px-3.5 py-3 font-semibold">No Absen</th>
+                <th class="px-3.5 py-3 font-semibold">NISN / NIS</th>
+                <th class="px-3.5 py-3 font-semibold">Nama Peserta Didik</th>
+                <th class="px-3 py-3 text-center font-semibold">Mapel Dihitung</th>
+                <th class="px-3 py-3 text-center font-semibold text-sky-300">Rata-rata</th>
+                <th class="px-3 py-3 text-center font-semibold text-emerald-400">Jumlah Nilai</th>
+                <th class="px-3.5 py-3 text-center font-semibold text-amber-300">Peringkat</th>
+              </tr>
+            </thead>
+            <tbody id="legerPreviewTableBody" class="divide-y divide-slate-800/60 bg-slate-900/30"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
 
     <!-- Minimal Footer -->
     <footer class="pt-4 pb-8 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div>SMAN 1 Wongsorejo • Pengolahan Nilai Rapor Kurikulum Merdeka</div>
+      <div>SMAN 1 Wongsorejo • Pengolahan Nilai Rapor &amp; Leger Kurikulum Merdeka</div>
       <div class="font-mono-code text-[11px] text-slate-400">POWERED BY VERY88</div>
     </footer>
   </div>
 
   <script>
+    // =========================================================================
+    // 0. NAVIGASI TAB MODE (KONVERTER RAPOR VS PENGOLAH LEGER)
+    // =========================================================================
+    function switchAppMode(mode) {
+      const raporContainer = document.getElementById('raporModeContainer');
+      const legerContainer = document.getElementById('legerModeContainer');
+      const tabRapor = document.getElementById('tabBtnRapor');
+      const tabLeger = document.getElementById('tabBtnLeger');
+
+      if (mode === 'rapor') {
+        raporContainer.classList.remove('hidden');
+        legerContainer.classList.add('hidden');
+        tabRapor.classList.add('mode-tab-active-rapor');
+        tabLeger.classList.remove('mode-tab-active-leger');
+      } else {
+        raporContainer.classList.add('hidden');
+        legerContainer.classList.remove('hidden');
+        tabLeger.classList.add('mode-tab-active-leger');
+        tabRapor.classList.remove('mode-tab-active-rapor');
+      }
+    }
+
     // =========================================================================
     // 1. KONFIGURASI DOWNLOAD TEMPLATE LOGIKA TERBALIK (RENAME OTOMATIS)
     // =========================================================================
@@ -811,7 +1072,7 @@
     }
 
     // =========================================================================
-    // 3. INTERAKSI UI: DRAG & DROP, RENDER HASIL, PREVIEW, & ZIP DOWNLOAD
+    // 3. INTERAKSI UI KONVERTER RAPOR
     // =========================================================================
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
@@ -1010,6 +1271,464 @@
           </tr>
         `
         )
+        .join('');
+    }
+
+    // =========================================================================
+    // 4. LOGIKA PENGOLAH LEGER (DINAMIS: JUMLAH NILAI & PERINGKAT)
+    // =========================================================================
+    const convertedLegerFiles = [];
+    let currentLegerPreviewIdx = null;
+    let legerSortByRank = true;
+
+    function colNumToLetter(colNum) {
+      let temp = '';
+      let letter = '';
+      while (colNum > 0) {
+        temp = (colNum - 1) % 26;
+        letter = String.fromCharCode(temp + 65) + letter;
+        colNum = (colNum - temp - 1) / 26;
+      }
+      return letter;
+    }
+
+    function cloneStyle(styleObj) {
+      return styleObj ? JSON.parse(JSON.stringify(styleObj)) : {};
+    }
+
+    async function processLegerFile(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(arrayBuffer);
+
+      const ws = wb.worksheets[0];
+      if (!ws) {
+        throw new Error(`File "${file.name}" tidak memiliki worksheet yang valid.`);
+      }
+
+      // 1. Deteksi posisi kolom 'Ketidakhadiran' pada baris ke-4 (mulai kolom E = 5)
+      let ketidakhadiranCol = null;
+      const maxCol = Math.max(ws.columnCount || 35, 35);
+      for (let c = 5; c <= maxCol; c++) {
+        const val = String(extractRawValue(ws.getCell(4, c)) || '').trim().toLowerCase();
+        if (val === 'ketidakhadiran') {
+          ketidakhadiranCol = c;
+          break;
+        }
+      }
+
+      if (!ketidakhadiranCol) {
+        throw new Error(`Kolom "Ketidakhadiran" tidak ditemukan pada baris 4 file "${file.name}". Pastikan file merupakan format leger E-Rapor.`);
+      }
+
+      // 2. Kumpulkan kolom mapel unik (abaikan duplikat kedua untuk IPA dan IPS)
+      const seenIpaIps = new Set();
+      const selectedSubjectCols = [];
+      const selectedSubjectNames = [];
+
+      for (let c = 5; c < ketidakhadiranCol; c++) {
+        const codeRaw = String(extractRawValue(ws.getCell(5, c)) || '').trim();
+        const codeUpper = codeRaw.toUpperCase();
+        if (!codeRaw) continue;
+
+        if (codeUpper === 'IPA' || codeUpper === 'IPS') {
+          if (seenIpaIps.has(codeUpper)) {
+            continue; // Abaikan duplikat/kolom kosong IPA atau IPS kedua
+          }
+          seenIpaIps.add(codeUpper);
+        }
+
+        selectedSubjectCols.push({
+          colIdx: c,
+          colLetter: colNumToLetter(c),
+          code: codeRaw
+        });
+        selectedSubjectNames.push(codeRaw);
+      }
+
+      if (selectedSubjectCols.length === 0) {
+        throw new Error(`Tidak ditemukan kolom mata pelajaran pada baris 5 di file "${file.name}".`);
+      }
+
+      // 3. Deteksi baris siswa (mulai baris 8 hingga kolom NO / NAMA kosong)
+      let lastStudentRow = 7;
+      for (let r = 8; r <= ws.rowCount; r++) {
+        const noVal = extractRawValue(ws.getCell(r, 1));
+        const namaVal = extractRawValue(ws.getCell(r, 2));
+        if (noVal !== null && String(noVal).trim() !== '' && namaVal !== null && String(namaVal).trim() !== '') {
+          lastStudentRow = r;
+        } else {
+          break;
+        }
+      }
+
+      if (lastStudentRow < 8) {
+        throw new Error(`Data siswa tidak ditemukan mulai baris ke-8 pada file "${file.name}".`);
+      }
+
+      const kelasLabelRaw = String(extractRawValue(ws.getCell('C3')) || '').replace(/^:\s*/, '').trim();
+
+      // 4. Catat & lepas merged cells mulai kolom ketidakhadiranCol ke kanan, lalu geser +2 kolom
+      const existingMerges = (ws.model && Array.isArray(ws.model.merges)) ? [...ws.model.merges] : [];
+      const shiftsToRestore = [];
+
+      for (const rangeStr of existingMerges) {
+        const match = rangeStr.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
+        if (!match) continue;
+        const minC = ws.getColumn(match[1]).number;
+        const minR = parseInt(match[2], 10);
+        const maxC = ws.getColumn(match[3]).number;
+        const maxR = parseInt(match[4], 10);
+
+        if (minC >= ketidakhadiranCol) {
+          ws.unMergeCells(rangeStr);
+          shiftsToRestore.push({
+            minR,
+            minC: minC + 2,
+            maxR,
+            maxC: maxC + 2
+          });
+        }
+      }
+
+      // Simpan lebar kolom lama mulai dari ketidakhadiranCol
+      const oldWidths = {};
+      for (let c = ketidakhadiranCol; c <= maxCol + 4; c++) {
+        const w = ws.getColumn(c).width;
+        if (w) oldWidths[c] = w;
+      }
+
+      // Sisipkan 2 kolom kosong tepat sebelum Ketidakhadiran
+      ws.spliceColumns(ketidakhadiranCol, 0, [], []);
+
+      // Kembalikan merged cells yang bergeser +2 kolom
+      for (const m of shiftsToRestore) {
+        ws.mergeCells(m.minR, m.minC, m.maxR, m.maxC);
+      }
+
+      // Kembalikan lebar kolom yang bergeser +2 kolom
+      for (const [oldC, w] of Object.entries(oldWidths)) {
+        ws.getColumn(Number(oldC) + 2).width = w;
+      }
+
+      // 5. Bentuk header JUMLAH NILAI & PERINGKAT pada baris 4..7
+      const sumColIdx = ketidakhadiranCol;
+      const rankColIdx = ketidakhadiranCol + 1;
+      const sumColLetter = colNumToLetter(sumColIdx);
+      const rankColLetter = colNumToLetter(rankColIdx);
+
+      ws.mergeCells(4, sumColIdx, 7, sumColIdx);
+      ws.mergeCells(4, rankColIdx, 7, rankColIdx);
+
+      ws.getCell(4, sumColIdx).value = 'JUMLAH NILAI';
+      ws.getCell(4, rankColIdx).value = 'PERINGKAT';
+
+      for (let r = 4; r <= 7; r++) {
+        const srcHeader = ws.getCell(r, 4); // Salin gaya header dari kolom D (NIS)
+        [sumColIdx, rankColIdx].forEach(cIdx => {
+          const dst = ws.getCell(r, cIdx);
+          dst.style = cloneStyle(srcHeader.style);
+        });
+      }
+
+      ws.getColumn(sumColIdx).width = 14;
+      ws.getColumn(rankColIdx).width = 12;
+
+      // Cek apakah kolom mapel terpilih berurutan tanpa lompatan (contiguous)
+      const firstSubjLetter = selectedSubjectCols[0].colLetter;
+      const lastSubjLetter = selectedSubjectCols[selectedSubjectCols.length - 1].colLetter;
+      const isContiguous =
+        selectedSubjectCols[selectedSubjectCols.length - 1].colIdx - selectedSubjectCols[0].colIdx + 1 ===
+        selectedSubjectCols.length;
+
+      // 6. Isi rumus Excel & hitung pratinjau peringkat
+      const rawPreviewRows = [];
+
+      for (let r = 8; r <= lastStudentRow; r++) {
+        const srcDataCell = ws.getCell(r, ketidakhadiranCol - 1);
+        [sumColIdx, rankColIdx].forEach(cIdx => {
+          const dst = ws.getCell(r, cIdx);
+          dst.style = cloneStyle(srcDataCell.style);
+          dst.numFmt = '#,##0';
+        });
+
+        const sumFormula = isContiguous
+          ? `SUM(${firstSubjLetter}${r}:${lastSubjLetter}${r})`
+          : `SUM(${selectedSubjectCols.map(s => `${s.colLetter}${r}`).join(',')})`;
+
+        const rankFormula = `RANK(${sumColLetter}${r},$${sumColLetter}$8:$${sumColLetter}$${lastStudentRow},0)`;
+
+        ws.getCell(r, sumColIdx).value = { formula: sumFormula };
+        ws.getCell(r, rankColIdx).value = { formula: rankFormula };
+
+        // Hitung nilai numerik untuk pratinjau tabel web
+        let totalScore = 0;
+        let validSubjCount = 0;
+        for (const s of selectedSubjectCols) {
+          const rawScore = extractRawValue(ws.getCell(r, s.colIdx));
+          const num = rawScore !== null && rawScore !== '' && !isNaN(Number(rawScore)) ? Number(rawScore) : null;
+          if (num !== null) {
+            totalScore += num;
+            validSubjCount++;
+          }
+        }
+
+        rawPreviewRows.push({
+          noAbsen: extractRawValue(ws.getCell(r, 1)),
+          nisn: String(extractRawValue(ws.getCell(r, 3)) || '-'),
+          nis: String(extractRawValue(ws.getCell(r, 4)) || '-'),
+          name: String(extractRawValue(ws.getCell(r, 2)) || '').trim(),
+          subjCount: validSubjCount,
+          avg: validSubjCount > 0 ? (totalScore / validSubjCount).toFixed(2) : '-',
+          total: totalScore,
+          rank: 1
+        });
+      }
+
+      // Hitung peringkat kompetisi standar (1, 2, 3, 3, 5...) untuk pratinjau
+      const sortedTotals = [...rawPreviewRows].map(x => x.total).sort((a, b) => b - a);
+      rawPreviewRows.forEach(row => {
+        row.rank = sortedTotals.indexOf(row.total) + 1;
+      });
+
+      const outBuffer = await wb.xlsx.writeBuffer();
+      const outBlob = new Blob([outBuffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+
+      const cleanBaseName = file.name.replace(/\.xlsx$/i, '');
+      const outputFilename = `${cleanBaseName} (Jumlah & Peringkat).xlsx`;
+
+      return {
+        originalName: file.name,
+        outputFilename,
+        blob: outBlob,
+        kelasLabel: kelasLabelRaw || cleanBaseName,
+        subjectCount: selectedSubjectCols.length,
+        subjectNames: selectedSubjectNames,
+        studentCount: rawPreviewRows.length,
+        sumColLetter,
+        rankColLetter,
+        previewRows: rawPreviewRows
+      };
+    }
+
+    // =========================================================================
+    // 5. INTERAKSI UI PENGOLAH LEGER
+    // =========================================================================
+    const legerDropzone = document.getElementById('legerDropzone');
+    const legerFileInput = document.getElementById('legerFileInput');
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      legerDropzone.addEventListener(evtName, e => {
+        e.preventDefault();
+        legerDropzone.classList.add('dropzone-active');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evtName => {
+      legerDropzone.addEventListener(evtName, e => {
+        e.preventDefault();
+        legerDropzone.classList.remove('dropzone-active');
+      });
+    });
+
+    legerDropzone.addEventListener('drop', e => {
+      const files = Array.from(e.dataTransfer.files || []).filter(f =>
+        f.name.toLowerCase().endsWith('.xlsx')
+      );
+      if (files.length) handleLegerFiles(files);
+    });
+
+    legerFileInput.addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      if (files.length) handleLegerFiles(files);
+      legerFileInput.value = '';
+    });
+
+    async function handleLegerFiles(files) {
+      const container = document.getElementById('legerResultsContainer');
+      container.classList.remove('hidden');
+
+      for (const file of files) {
+        const loadingCard = document.createElement('div');
+        loadingCard.className = 'rounded-xl bg-slate-900/80 border border-slate-800 p-4 text-xs text-indigo-300 flex items-center gap-3';
+        loadingCard.innerHTML = `<span class="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></span><span>Menghitung jumlah &amp; peringkat <strong>${escapeHtml(file.name)}</strong>...</span>`;
+        container.prepend(loadingCard);
+
+        try {
+          const item = await processLegerFile(file);
+          const idx = convertedLegerFiles.push(item) - 1;
+          loadingCard.remove();
+          renderLegerResultCard(item, idx);
+          if (idx === convertedLegerFiles.length - 1) {
+            openLegerPreview(idx);
+          }
+        } catch (err) {
+          loadingCard.className = 'rounded-xl bg-rose-500/10 border border-rose-500/30 p-4 text-xs text-rose-200';
+          loadingCard.textContent = `Gagal memproses ${file.name}: ${err.message}`;
+        }
+      }
+
+      const btnAllLeger = document.getElementById('btnDownloadAllLeger');
+      if (convertedLegerFiles.length > 1) {
+        btnAllLeger.classList.remove('hidden');
+        btnAllLeger.classList.add('inline-flex');
+      }
+    }
+
+    function renderLegerResultCard(item, idx) {
+      const container = document.getElementById('legerResultsContainer');
+      const card = document.createElement('div');
+      card.className = 'rounded-xl bg-slate-900/75 border border-slate-800 hover:border-slate-700 transition p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5';
+      card.innerHTML = `
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-2 py-0.5 rounded-md">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              Leger Terperingkat
+            </span>
+            <span class="text-sm font-bold text-white truncate">${escapeHtml(item.outputFilename)}</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>Kelas: <span class="font-mono-code text-indigo-300 font-semibold">${escapeHtml(item.kelasLabel)}</span></span>
+            <span class="text-slate-700">•</span>
+            <span>Mapel unik: <span class="text-sky-300 font-semibold">${item.subjectCount} mapel</span></span>
+            <span class="text-slate-700">•</span>
+            <span>Siswa: <span class="text-emerald-300 font-semibold">${item.studentCount} siswa</span></span>
+            <span class="text-slate-700">•</span>
+            <span>Kolom baru: <span class="font-mono-code text-amber-300">${item.sumColLetter} &amp; ${item.rankColLetter}</span></span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="openLegerPreview(${idx})"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition"
+          >
+            Pratinjau
+          </button>
+          <button
+            type="button"
+            onclick="downloadSingleLeger(${idx})"
+            class="btn-indigo px-4 py-2 rounded-lg text-xs font-bold text-white cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Download .xlsx</span>
+          </button>
+        </div>
+      `;
+      container.prepend(card);
+    }
+
+    function downloadSingleLeger(idx) {
+      const item = convertedLegerFiles[idx];
+      if (!item) return;
+      triggerBlobDownload(item.blob, item.outputFilename);
+    }
+
+    async function downloadAllLegerZip() {
+      if (convertedLegerFiles.length === 0) return;
+      const zip = new JSZip();
+      convertedLegerFiles.forEach(item => {
+        zip.file(item.outputFilename, item.blob);
+      });
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      triggerBlobDownload(zipBlob, 'Leger_Nilai_Rapor_Jumlah_dan_Peringkat.zip');
+    }
+
+    function openLegerPreview(idx) {
+      const item = convertedLegerFiles[idx];
+      if (!item) return;
+
+      currentLegerPreviewIdx = idx;
+      const section = document.getElementById('legerPreviewSection');
+      const title = document.getElementById('legerPreviewTitle');
+      const subtitle = document.getElementById('legerPreviewSubtitle');
+      const searchInput = document.getElementById('legerSearchInput');
+
+      if (searchInput) searchInput.value = '';
+
+      section.classList.remove('hidden');
+      title.textContent = `Pratinjau Leger: ${item.outputFilename}`;
+      subtitle.textContent = `Kelas ${item.kelasLabel} • ${item.subjectCount} mapel unik (${item.subjectNames.join(', ')}) • Kolom Jumlah (${item.sumColLetter}) & Peringkat (${item.rankColLetter}).`;
+
+      renderLegerPreviewRows();
+    }
+
+    function toggleLegerSortOrder() {
+      legerSortByRank = !legerSortByRank;
+      const btn = document.getElementById('btnToggleLegerSort');
+      if (btn) {
+        btn.textContent = legerSortByRank
+          ? 'Urutkan: Peringkat 1 → Terakhir'
+          : 'Urutkan: Nomor Absen 1 → Terakhir';
+      }
+      renderLegerPreviewRows();
+    }
+
+    function filterLegerPreviewRows() {
+      renderLegerPreviewRows();
+    }
+
+    function renderLegerPreviewRows() {
+      if (currentLegerPreviewIdx === null) return;
+      const item = convertedLegerFiles[currentLegerPreviewIdx];
+      if (!item) return;
+
+      const query = (document.getElementById('legerSearchInput')?.value || '').trim().toLowerCase();
+      let rows = [...item.previewRows];
+
+      if (query) {
+        rows = rows.filter(r => r.name.toLowerCase().includes(query));
+      }
+
+      if (legerSortByRank) {
+        rows.sort((a, b) => a.rank - b.rank || Number(a.noAbsen) - Number(b.noAbsen));
+      } else {
+        rows.sort((a, b) => Number(a.noAbsen) - Number(b.noAbsen));
+      }
+
+      const tbody = document.getElementById('legerPreviewTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Tidak ada data siswa yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(r => {
+          const isTop3 = r.rank <= 3;
+          const rankBadgeClass =
+            r.rank === 1
+              ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+              : r.rank === 2
+              ? 'bg-slate-300/15 text-slate-200 border-slate-400/35'
+              : r.rank === 3
+              ? 'bg-orange-500/15 text-orange-300 border-orange-400/35'
+              : 'bg-slate-800/80 text-slate-300 border-slate-700';
+
+          return `
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="px-3.5 py-2.5 font-mono-code text-[11px] text-slate-400">${r.noAbsen}</td>
+              <td class="px-3.5 py-2.5 font-mono-code text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(r.nisn)} / ${escapeHtml(r.nis)}</td>
+              <td class="px-3.5 py-2.5 font-medium text-slate-100 whitespace-nowrap">${escapeHtml(r.name)}</td>
+              <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-slate-400">${r.subjCount} mapel</td>
+              <td class="px-3 py-2.5 text-center font-mono-code text-xs text-sky-300">${r.avg}</td>
+              <td class="px-3 py-2.5 text-center">
+                <span class="inline-flex items-center justify-center min-w-[3rem] px-2 py-0.5 rounded-md font-mono-code text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                  ${r.total}
+                </span>
+              </td>
+              <td class="px-3.5 py-2.5 text-center">
+                <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-md font-mono-code text-xs font-extrabold border ${rankBadgeClass}">
+                  ${isTop3 ? '★ ' : ''}${r.rank}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
         .join('');
     }
 
