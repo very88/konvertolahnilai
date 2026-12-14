@@ -961,7 +961,7 @@
               <span class="text-xs font-bold text-white">Unggah File Rapor PDF</span>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Unggah file PDF asli unduhan langsung dari E-Rapor (contoh: <code class="font-mono-code text-rose-300">Rapor_NAMA_SISWA.pdf</code>). Sistem otomatis membaca identitas murid dan daftar ekstrakurikuler pada halaman terakhir.
+              Unggah file PDF asli unduhan langsung dari E-Rapor (mendukung rapor 3 halaman maupun 4 halaman). Sistem otomatis membaca identitas murid dan daftar ekstrakurikuler.
             </p>
           </div>
 
@@ -981,7 +981,7 @@
               <span class="text-xs font-bold text-white">Unduh PDF Hasil Edit</span>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Tabel ekstrakurikuler digambar ulang memakai font &amp; garis identik, dan bagian <strong class="text-slate-200">Ketidakhadiran, Catatan, serta Tanda Tangan</strong> bergeser turun serentak tanpa bertumpuk.
+              Tabel ekstrakurikuler digambar ulang memakai font &amp; garis identik; pada rapor 4 halaman, tabel <strong class="text-slate-200">Ketidakhadiran, Catatan, &amp; Tanggapan Orang Tua</strong> turun ke halaman 4 di atas tanda tangan.
             </p>
           </div>
         </div>
@@ -1029,7 +1029,7 @@
             Pilih file Rapor PDF (.pdf) atau seret &amp; lepas ke area ini
           </p>
           <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
-            Mendukung multi-file PDF rapor siswa &amp; multi-stream PDF. Gunakan PDF asli unduhan langsung dari E-Rapor (bukan hasil Print to PDF HP).
+            Mendukung multi-file PDF rapor siswa (3 halaman maupun 4 halaman) dari browser komputer/laptop.
           </p>
         </div>
 
@@ -1078,7 +1078,7 @@
           <!-- Left: Form Editor Rows -->
           <div class="xl:col-span-7 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-300">Daftar Ekstrakurikuler Tercetak di Halaman Terakhir</span>
+              <span class="text-xs font-semibold text-slate-300">Daftar Ekstrakurikuler Tercetak di Halaman Rapor</span>
               <span id="pdfShiftStatus" class="font-mono-code text-[11px] text-slate-400"></span>
             </div>
 
@@ -1087,7 +1087,7 @@
             <div id="pdfEditorAlert" class="hidden text-xs rounded-xl px-4 py-3 border"></div>
           </div>
 
-          <!-- Right: Live Visual Layout Preview of Last Page -->
+          <!-- Right: Live Visual Layout Preview -->
           <div class="xl:col-span-5">
             <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3.5">
               <div class="flex items-center justify-between mb-2.5">
@@ -1096,9 +1096,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
-                  Pratinjau Halaman Terakhir (Hasil Cetak)
+                  Pratinjau Hasil Edit
                 </span>
-                <span class="font-mono-code text-[10px] text-slate-500">A4 • Real-time</span>
+                <div class="flex items-center gap-1.5" id="pdfPreviewPageSwitcher"></div>
               </div>
               <div class="rounded-lg overflow-hidden bg-white shadow-inner border border-slate-700 flex items-center justify-center min-h-[380px]">
                 <canvas id="pdfPreviewCanvas" class="w-full h-auto block"></canvas>
@@ -2811,11 +2811,14 @@
     }
 
     // =========================================================================
-    // 8. LOGIKA EDITOR EKSTRAKURIKULER CETAKAN RAPOR PDF (PRESERVASI LAYOUT)
+    // 8. LOGIKA EDITOR EKSTRAKURIKULER CETAKAN RAPOR PDF (3 HAL & 4 HAL)
     // =========================================================================
     const loadedPdfFiles = [];
     let currentPdfIdx = null;
+    let currentPdfPreviewPageIdx = null;
+    let lastGeneratedPdfBytes = null;
     let pdfRenderDebounce = null;
+    let currentPdfRenderTask = null;
 
     const EKSKUL_PRESET_DESCRIPTIONS = {
       'Pramuka': 'Aktif mengikuti kegiatan kepramukaan, menunjukkan kedisiplinan, kemandirian, dan kerja sama tim yang sangat baik.',
@@ -2860,19 +2863,134 @@
       pdfFileInput.value = '';
     });
 
+    function findLabelOnSameLine(items, targetLower) {
+      const direct = items.find(it => it.text.replace(/\s+/g, '').toLowerCase() === targetLower);
+      if (direct) return direct;
+
+      const sorted = [...items]
+        .filter(it => it.text && it.text.trim() !== '')
+        .sort((a, b) => b.y - a.y || a.x - b.x);
+
+      const lines = [];
+      for (const it of sorted) {
+        const existingLine = lines.find(ln => Math.abs(ln.y - it.y) <= 3.5);
+        if (existingLine) {
+          existingLine.items.push(it);
+        } else {
+          lines.push({ y: it.y, items: [it] });
+        }
+      }
+
+      for (const ln of lines) {
+        ln.items.sort((a, b) => a.x - b.x);
+        const mergedCompact = ln.items.map(i => i.text).join('').replace(/\s+/g, '').toLowerCase();
+        if (mergedCompact.includes(targetLower)) {
+          const firstMatch =
+            ln.items.find(i => {
+              const part = i.text.replace(/\s+/g, '').toLowerCase();
+              return part.length > 0 && targetLower.startsWith(part);
+            }) || ln.items[0];
+          const totalW = ln.items.reduce((acc, i) => acc + (i.w || 0), 0);
+          return {
+            text: targetLower,
+            x: firstMatch.x,
+            y: ln.y,
+            w: totalW
+          };
+        }
+      }
+      return null;
+    }
+
+    function extractAttendanceAndNotesFromItems(items) {
+      const getValAfterLabel = (keyword) => {
+        const labelItem = items.find(it =>
+          it.text.replace(/:/g, '').trim().toLowerCase().includes(keyword)
+        );
+        if (!labelItem) return '0 hari';
+        const sameLine = items
+          .filter(it => Math.abs(it.y - labelItem.y) <= 4 && it.x > labelItem.x + 10 && it.x < 215)
+          .sort((a, b) => a.x - b.x)
+          .map(it => it.text.replace(/:/g, '').trim())
+          .filter(t => t !== '');
+        return sameLine.join(' ') || '0 hari';
+      };
+
+      const sakit = getValAfterLabel('sakit');
+      const izin = getValAfterLabel('izin');
+      const alpha = getValAfterLabel('tanpa keterangan');
+
+      const catatanHeader = items.find(it =>
+        it.text.toLowerCase().includes('catatan wali kelas')
+      ) || findLabelOnSameLine(items, 'catatanwalikelas');
+
+      const tanggapanHeader = items.find(it =>
+        it.text.toLowerCase().includes('tanggapan orang tua')
+      ) || findLabelOnSameLine(items, 'tanggapanorangtua/walimurid');
+
+      let catatanText = '';
+      if (catatanHeader) {
+        const topBound = catatanHeader.y - 6;
+        const botBound = tanggapanHeader ? tanggapanHeader.y + 8 : topBound - 90;
+        const noteItems = items
+          .filter(
+            it =>
+              it.x > 210 &&
+              it.y < topBound &&
+              it.y > botBound &&
+              it.text.trim() !== ''
+          )
+          .sort((a, b) => b.y - a.y || a.x - b.x);
+
+        const lines = [];
+        for (const it of noteItems) {
+          const existing = lines.find(l => Math.abs(l.y - it.y) <= 4);
+          if (existing) existing.items.push(it);
+          else lines.push({ y: it.y, items: [it] });
+        }
+        catatanText = lines
+          .map(l =>
+            l.items
+              .sort((a, b) => a.x - b.x)
+              .map(i => i.text.trim())
+              .join(' ')
+          )
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      return { sakit, izin, alpha, catatanText };
+    }
+
     async function parsePdfInfoAndEkskul(arrayBuffer, filename) {
       const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0) });
       const pdfDoc = await loadingTask.promise;
       const numPages = pdfDoc.numPages;
-      const lastPage = await pdfDoc.getPage(numPages);
-      const textContent = await lastPage.getTextContent();
 
-      const items = textContent.items.map(it => ({
-        text: it.str,
-        x: it.transform[4],
-        y: it.transform[5],
-        w: it.width
-      }));
+      let ekskulPageIdx = numPages - 1;
+      let items = [];
+      let ekskulHeader = null;
+      let hadirHeader = null;
+
+      for (let pIdx = numPages - 1; pIdx >= 0; pIdx--) {
+        const page = await pdfDoc.getPage(pIdx + 1);
+        const textContent = await page.getTextContent();
+        const pageItems = textContent.items.map(it => ({
+          text: it.str,
+          x: it.transform[4],
+          y: it.transform[5],
+          w: it.width
+        }));
+        const foundEkskul = findLabelOnSameLine(pageItems, 'ekstrakurikuler');
+        if (foundEkskul) {
+          ekskulPageIdx = pIdx;
+          items = pageItems;
+          ekskulHeader = foundEkskul;
+          hadirHeader = findLabelOnSameLine(pageItems, 'ketidakhadiran');
+          break;
+        }
+      }
 
       let studentName = filename.replace(/^Rapor_/i, '').replace(/\.pdf$/i, '').replace(/_/g, ' ');
       let studentClass = '';
@@ -2885,15 +3003,13 @@
         }
       }
 
-      const ekskulHeader = items.find(it => it.text.replace(/\s+/g, '').toLowerCase() === 'ekstrakurikuler');
-      const hadirHeader = items.find(it => it.text.replace(/\s+/g, '').toLowerCase() === 'ketidakhadiran');
-
+      const attendanceData = extractAttendanceAndNotesFromItems(items);
       const parsedEkskul = [];
+
       if (ekskulHeader && hadirHeader) {
         const yTopLimit = ekskulHeader.y - 6;
         const yBotLimit = hadirHeader.y + 8;
 
-        // Batas pemisah kolom berdasarkan koordinat tabel E-Rapor (No: 56.69, Ekskul: 79.37, Keterangan: 221.10)
         const nameColMinX = 76;
         const descColMinX = 218;
 
@@ -2940,9 +3056,11 @@
 
       return {
         numPages,
+        ekskulPageIdx,
         studentName,
         studentClass,
-        ekskulList: parsedEkskul
+        ekskulList: parsedEkskul,
+        attendanceData
       };
     }
 
@@ -2966,7 +3084,9 @@
               studentName: parsed.studentName,
               studentClass: parsed.studentClass,
               numPages: parsed.numPages,
-              ekskulList: parsed.ekskulList
+              ekskulPageIdx: parsed.ekskulPageIdx,
+              ekskulList: parsed.ekskulList,
+              attendanceData: parsed.attendanceData
             }) - 1;
 
           loadingCard.remove();
@@ -3000,7 +3120,7 @@
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/25">
-                    Hal. ${item.numPages}
+                    ${item.numPages} Hal.
                   </span>
                   <span class="text-sm font-bold text-white truncate">${escapeHtml(item.studentName)}</span>
                   ${item.studentClass ? `<span class="font-mono-code text-[11px] text-slate-400">(${escapeHtml(item.studentClass)})</span>` : ''}
@@ -3044,6 +3164,7 @@
       if (!item) return;
 
       currentPdfIdx = idx;
+      currentPdfPreviewPageIdx = item.ekskulPageIdx !== undefined ? item.ekskulPageIdx : item.numPages - 1;
       renderPdfFileList();
 
       const section = document.getElementById('pdfEditorSection');
@@ -3053,11 +3174,43 @@
 
       section.classList.remove('hidden');
       title.textContent = `Editor Ekstrakurikuler: ${item.studentName}`;
-      badge.textContent = item.studentClass ? `Kelas ${item.studentClass} • Hal. ${item.numPages}` : `Halaman ${item.numPages}`;
-      subtitle.textContent = `Edit atau tambahkan baris ekstrakurikuler beserta kolom keterangan di bawah ini; tata letak Ketidakhadiran, Catatan, dan Tanda Tangan otomatis menyesuaikan tanpa bertumpuk.`;
+      badge.textContent = item.studentClass ? `Kelas ${item.studentClass} • ${item.numPages} Halaman` : `${item.numPages} Halaman`;
+      subtitle.textContent = `Edit atau tambahkan baris ekstrakurikuler di bawah ini; pada rapor 4 halaman, tabel Ketidakhadiran, Catatan Wali Kelas, dan Tanggapan Orang Tua turun ke halaman 4 di atas tanda tangan.`;
 
       renderPdfEkskulFormRows();
       schedulePdfLivePreview();
+    }
+
+    function switchPdfPreviewPage(pIdx) {
+      currentPdfPreviewPageIdx = pIdx;
+      updatePdfPreviewPageButtons();
+      if (lastGeneratedPdfBytes) {
+        renderPdfPageToCanvas(lastGeneratedPdfBytes, pIdx);
+      }
+    }
+
+    function updatePdfPreviewPageButtons() {
+      const switcher = document.getElementById('pdfPreviewPageSwitcher');
+      if (!switcher || currentPdfIdx === null) return;
+      const item = loadedPdfFiles[currentPdfIdx];
+      if (!item) return;
+
+      const startPage = Math.max(0, item.ekskulPageIdx !== undefined ? item.ekskulPageIdx : item.numPages - 1);
+      const pagesToShow = [];
+      for (let p = startPage; p < item.numPages; p++) {
+        pagesToShow.push(p);
+      }
+
+      switcher.innerHTML = pagesToShow
+        .map(p => {
+          const active = p === currentPdfPreviewPageIdx;
+          return `<button type="button" onclick="switchPdfPreviewPage(${p})" class="px-2 py-0.5 rounded font-mono-code text-[10px] cursor-pointer transition ${
+            active
+              ? 'bg-rose-600 text-white font-bold'
+              : 'bg-slate-800 text-slate-400 hover:text-white'
+          }">Hal. ${p + 1}</button>`;
+        })
+        .join('');
     }
 
     function renderPdfEkskulFormRows() {
@@ -3164,17 +3317,24 @@
         if (currentPdfIdx === null) return;
         const alertBox = document.getElementById('pdfEditorAlert');
         try {
-          const { pdfBytes, deltaY } = await buildModifiedPdfBytes(loadedPdfFiles[currentPdfIdx]);
+          const { pdfBytes, deltaY, movedToPage4 } = await buildModifiedPdfBytes(loadedPdfFiles[currentPdfIdx]);
+          lastGeneratedPdfBytes = pdfBytes;
+          updatePdfPreviewPageButtons();
+
           const shiftStatus = document.getElementById('pdfShiftStatus');
           if (shiftStatus) {
-            shiftStatus.textContent =
-              Math.abs(deltaY) < 0.1
-                ? 'Posisi bawah tetap (0 pt)'
-                : deltaY > 0
-                ? `Geser turun: ${deltaY.toFixed(1)} pt`
-                : `Geser naik: ${Math.abs(deltaY).toFixed(1)} pt`;
+            if (movedToPage4) {
+              shiftStatus.textContent = '3 Tabel Bawah di atas Tanda Tangan (Hal. 4)';
+            } else {
+              shiftStatus.textContent =
+                Math.abs(deltaY) < 0.1
+                  ? 'Posisi bawah tetap (0 pt)'
+                  : deltaY > 0
+                  ? `Geser turun: ${deltaY.toFixed(1)} pt`
+                  : `Geser naik: ${Math.abs(deltaY).toFixed(1)} pt`;
+            }
           }
-          await renderPdfLastPageToCanvas(pdfBytes);
+          await renderPdfPageToCanvas(pdfBytes, currentPdfPreviewPageIdx);
         } catch (err) {
           if (alertBox) {
             alertBox.className = 'text-xs rounded-xl px-4 py-3 border bg-rose-500/10 border-rose-500/30 text-rose-200';
@@ -3185,19 +3345,40 @@
       }, 250);
     }
 
-    async function renderPdfLastPageToCanvas(pdfBytes) {
+    async function renderPdfPageToCanvas(pdfBytes, pageIdx) {
       const canvas = document.getElementById('pdfPreviewCanvas');
       if (!canvas) return;
+
+      if (currentPdfRenderTask) {
+        try {
+          currentPdfRenderTask.cancel();
+        } catch (_) {}
+        currentPdfRenderTask = null;
+      }
+
       const loadingTask = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
       const pdfDoc = await loadingTask.promise;
-      const lastPage = await pdfDoc.getPage(pdfDoc.numPages);
+      const safePageNum = Math.min(Math.max(1, (pageIdx !== undefined ? pageIdx : pdfDoc.numPages - 1) + 1), pdfDoc.numPages);
+      const targetPage = await pdfDoc.getPage(safePageNum);
 
-      const viewport = lastPage.getViewport({ scale: 1.45 });
+      const viewport = targetPage.getViewport({ scale: 1.45 });
       const ctx = canvas.getContext('2d');
       canvas.width = viewport.width;
       canvas.height = viewport.height;
 
-      await lastPage.render({ canvasContext: ctx, viewport }).promise;
+      const renderTask = targetPage.render({ canvasContext: ctx, viewport });
+      currentPdfRenderTask = renderTask;
+
+      try {
+        await renderTask.promise;
+      } catch (err) {
+        if (err && err.name === 'RenderingCancelledException') return;
+        throw err;
+      } finally {
+        if (currentPdfRenderTask === renderTask) {
+          currentPdfRenderTask = null;
+        }
+      }
     }
 
     function wrapTextLines(text, maxChars) {
@@ -3239,7 +3420,6 @@
         .replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ');
     }
 
-    // Geser seluruh operator PDF (re, Td, m, l) yang berada di bawah batas thresholdY dan di atas footer (y > 45)
     function shiftPdfOpsGlobal(opsText, thresholdY, deltaY) {
       if (Math.abs(deltaY) < 0.01) return opsText;
 
@@ -3248,7 +3428,6 @@
       for (let i = 0; i < segments.length; i += 2) {
         let code = segments[i];
 
-        // 1. Geser kotak persegi panjang: "x y w h re"
         code = code.replace(
           /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+re\b/g,
           (match, xStr, yStr, wStr, hStr) => {
@@ -3261,7 +3440,6 @@
           }
         );
 
-        // 2. Geser posisi teks: "x y Td"
         code = code.replace(
           /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Td\b/g,
           (match, xStr, yStr) => {
@@ -3274,7 +3452,18 @@
           }
         );
 
-        // 3. Geser garis vektor: "x y m" atau "x y l"
+        code = code.replace(
+          /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Tm\b/g,
+          (match, aStr, bStr, cStr, dStr, xStr, yStr) => {
+            const x = parseFloat(xStr);
+            const y = parseFloat(yStr);
+            if (x < 1000 && y <= thresholdY && y > 45) {
+              return `${aStr} ${bStr} ${cStr} ${dStr} ${xStr} ${(y - deltaY).toFixed(2)} Tm`;
+            }
+            return match;
+          }
+        );
+
         code = code.replace(
           /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+([ml])\b/g,
           (match, xStr, yStr, op) => {
@@ -3293,23 +3482,16 @@
       return segments.join('');
     }
 
-    async function buildModifiedPdfBytes(pdfItem) {
-      const { PDFDocument, PDFName, PDFRawStream, PDFArray } = PDFLib;
-      const pdfDoc = await PDFDocument.load(pdfItem.originalBytes);
-      const pages = pdfDoc.getPages();
-      const lastPage = pages[pages.length - 1];
-
-      const contentsRef = lastPage.node.get(PDFName.of('Contents'));
+    function decodePageContentStream(pdfDoc, page) {
+      const { PDFName, PDFArray } = PDFLib;
+      const contentsRef = page.node.get(PDFName.of('Contents'));
       const resolvedContents = pdfDoc.context.lookup(contentsRef);
 
-      // Mendukung Contents berupa single stream maupun PDFArray multi-stream (sering muncul pada unduhan/browser HP)
       const streamList = [];
       if (resolvedContents instanceof PDFArray) {
         for (let i = 0; i < resolvedContents.size(); i++) {
           const stItem = pdfDoc.context.lookup(resolvedContents.get(i));
-          if (stItem && stItem.contents) {
-            streamList.push(stItem);
-          }
+          if (stItem && stItem.contents) streamList.push(stItem);
         }
       } else if (resolvedContents && resolvedContents.contents) {
         streamList.push(resolvedContents);
@@ -3327,11 +3509,105 @@
           streamText += new TextDecoder('latin1').decode(st.contents) + '\n';
         }
       }
+      return { streamText, isFlate, baseDict: streamList[0] ? streamList[0].dict : null };
+    }
+
+    function encodePageContentStream(pdfDoc, page, finalStreamText, isFlate, baseDict) {
+      const { PDFName, PDFRawStream } = PDFLib;
+      const latin1Bytes = new Uint8Array(finalStreamText.length);
+      for (let i = 0; i < finalStreamText.length; i++) {
+        latin1Bytes[i] = finalStreamText.charCodeAt(i) & 0xff;
+      }
+      const encodedBytes = isFlate ? pako.deflate(latin1Bytes) : latin1Bytes;
+      const dict = baseDict || pdfDoc.context.obj({ Filter: PDFName.of('FlateDecode') });
+      const newStream = PDFRawStream.of(dict, encodedBytes);
+      const newStreamRef = pdfDoc.context.register(newStream);
+      page.node.set(PDFName.of('Contents'), newStreamRef);
+    }
+
+    function buildThreeBottomTablesOps(attendanceData, topY) {
+      const ops = [
+        'q',
+        '0 G',
+        '0 g',
+        '0.5 w',
+        'BT /F2 9.00 Tf 0 Tw 0 Tc 100 Tz 0 Ts ET'
+      ];
+
+      const headerH = 18.0;
+      const rowH = 18.0;
+      const hadirX = 56.69;
+      const hadirLabelW = 84.0;
+      const hadirValW = 62.0;
+      const hadirTotalW = hadirLabelW + hadirValW;
+
+      const catatanX = 214.0;
+      const catatanW = 324.58;
+      const totalW = 481.89;
+
+      const headerTextY = topY - headerH / 2 - 3.0;
+
+      ops.push(`0.973 0.973 1.000 rg 0 G ${hadirX.toFixed(2)} ${topY.toFixed(2)} ${hadirTotalW.toFixed(2)} -${headerH.toFixed(2)} re B`);
+      ops.push(`q 0 g BT /F2 9.00 Tf 97.00 ${headerTextY.toFixed(2)} Td (Ketidakhadiran) Tj ET Q`);
+
+      ops.push(`0.973 0.973 1.000 rg 0 G ${catatanX.toFixed(2)} ${topY.toFixed(2)} ${catatanW.toFixed(2)} -${headerH.toFixed(2)} re B`);
+      ops.push(`q 0 g BT /F2 9.00 Tf 342.00 ${headerTextY.toFixed(2)} Td (Catatan Wali Kelas) Tj ET Q`);
+
+      const hadirRows = [
+        ['Sakit', `: ${attendanceData.sakit}`],
+        ['Izin', `: ${attendanceData.izin}`],
+        ['Tanpa Keterangan', `: ${attendanceData.alpha}`]
+      ];
+
+      hadirRows.forEach((hr, idx) => {
+        const rTop = topY - headerH - idx * rowH;
+        const rTextY = rTop - rowH / 2 - 2.8;
+        ops.push(`1 1 1 rg 0 G ${hadirX.toFixed(2)} ${rTop.toFixed(2)} ${hadirLabelW.toFixed(2)} -${rowH.toFixed(2)} re B`);
+        ops.push(`1 1 1 rg 0 G ${(hadirX + hadirLabelW).toFixed(2)} ${rTop.toFixed(2)} ${hadirValW.toFixed(2)} -${rowH.toFixed(2)} re B`);
+        ops.push(`q 0 g BT /F1 8.50 Tf ${(hadirX + 4).toFixed(2)} ${rTextY.toFixed(2)} Td (${escapePdfLiteralString(hr[0])}) Tj ET Q`);
+        ops.push(`q 0 g BT /F1 8.50 Tf ${(hadirX + hadirLabelW + 4).toFixed(2)} ${rTextY.toFixed(2)} Td (${escapePdfLiteralString(hr[1])}) Tj ET Q`);
+      });
+
+      const catatanBodyH = 66.0;
+      const catatanBodyTop = topY - headerH;
+      ops.push(`1 1 1 rg 0 G ${catatanX.toFixed(2)} ${catatanBodyTop.toFixed(2)} ${catatanW.toFixed(2)} -${catatanBodyH.toFixed(2)} re B`);
+
+      const noteLines = wrapTextLines(attendanceData.catatanText || '-', 66);
+      noteLines.forEach((line, lIdx) => {
+        const ly = catatanBodyTop - 12 - lIdx * 10.5;
+        if (ly > catatanBodyTop - catatanBodyH + 4) {
+          ops.push(`q 0 g BT /F1 8.50 Tf ${(catatanX + 6).toFixed(2)} ${ly.toFixed(2)} Td (${escapePdfLiteralString(line)}) Tj ET Q`);
+        }
+      });
+
+      const tanggapanTopY = catatanBodyTop - catatanBodyH - 10.0;
+      const tanggapanHeaderTextY = tanggapanTopY - headerH / 2 - 3.0;
+      const tanggapanBodyH = 42.0;
+
+      ops.push(`0.973 0.973 1.000 rg 0 G ${hadirX.toFixed(2)} ${tanggapanTopY.toFixed(2)} ${totalW.toFixed(2)} -${headerH.toFixed(2)} re B`);
+      ops.push(`q 0 g BT /F2 9.00 Tf 225.00 ${tanggapanHeaderTextY.toFixed(2)} Td (Tanggapan Orang Tua/Wali Murid) Tj ET Q`);
+      ops.push(`1 1 1 rg 0 G ${hadirX.toFixed(2)} ${(tanggapanTopY - headerH).toFixed(2)} ${totalW.toFixed(2)} -${tanggapanBodyH.toFixed(2)} re B`);
+
+      ops.push('Q');
+      const bottomY = tanggapanTopY - headerH - tanggapanBodyH;
+      return { ops, bottomY };
+    }
+
+    async function buildModifiedPdfBytes(pdfItem) {
+      const { PDFDocument, rgb } = PDFLib;
+      const pdfDoc = await PDFDocument.load(pdfItem.originalBytes);
+      const pages = pdfDoc.getPages();
+
+      const ekskulPageIdx =
+        pdfItem.ekskulPageIdx !== undefined ? pdfItem.ekskulPageIdx : pages.length - 1;
+      const ekskulPage = pages[ekskulPageIdx];
+      const isFourPageReport = pages.length >= 4 && ekskulPageIdx < pages.length - 1;
+
+      const { streamText, isFlate, baseDict } = decodePageContentStream(pdfDoc, ekskulPage);
 
       const alertBox = document.getElementById('pdfEditorAlert');
       if (alertBox) alertBox.classList.add('hidden');
 
-      // Deteksi fleksibel: mendukung teks literal (Ekstrakurikuler) maupun pecahan spasi antar huruf
       const ekskulMatch = streamText.match(
         /\(E\s*k\s*s\s*t\s*r\s*a\s*k\s*u\s*r\s*i\s*k\s*u\s*l\s*e\s*r\)[\s\S]{0,150}?ET\s*Q/i
       );
@@ -3341,7 +3617,7 @@
 
       if (!ekskulMatch || !hadirMatch) {
         throw new Error(
-          'Format internal PDF ini telah diubah oleh sistem cetak HP/Android (teks diubah menjadi glyph). Gunakan file PDF asli unduhan langsung dari E-Rapor (jangan di-Print/Save ulang lewat HP).'
+          'Format internal PDF ini tidak sesuai standar E-Rapor. Gunakan file PDF asli unduhan langsung dari E-Rapor.'
         );
       }
 
@@ -3355,7 +3631,6 @@
       const headerHeight = headerRectMatch ? Math.abs(parseFloat(headerRectMatch[2])) : 19.84;
       const tableBodyTopY = headerTopY - headerHeight;
 
-      // Potong sebelum kotak header tabel Ekstrakurikuler agar ke-3 sel header (No | Ekstrakurikuler | Keterangan) digambar ulang utuh
       const headerBoxMarker = `56.69 ${headerTopY.toFixed(2)} 22.68`;
       let tableCutStartIdx = streamText.lastIndexOf(headerBoxMarker, ekskulStartIdx);
       if (tableCutStartIdx !== -1) {
@@ -3395,7 +3670,6 @@
           ? activeRows
           : [{ name: '-', desc: '-' }];
 
-      // Reset penuh state teks & warna dan gambar ulang Header Tabel (No | Ekstrakurikuler | Keterangan) secara lengkap
       const newTableOps = [
         'q',
         '0 G',
@@ -3404,16 +3678,13 @@
         'BT /F2 9.50 Tf 0 Tw 0 Tc 100 Tz 0 Ts ET'
       ];
 
-      // Sel Header 1: No (x: 56.69, w: 22.68)
       newTableOps.push(`0.957 0.965 0.996 rg 0 G 56.69 ${headerTopY.toFixed(2)} 22.68 -${headerHeight.toFixed(2)} re B`);
       const headerTextY = headerTopY - headerHeight / 2 - 3.2;
       newTableOps.push(`q 0 g BT /F2 9.50 Tf 61.80 ${headerTextY.toFixed(2)} Td (No) Tj ET Q`);
 
-      // Sel Header 2: Ekstrakurikuler (x: 79.37, w: 141.73)
       newTableOps.push(`0.957 0.965 0.996 rg 0 G 79.37 ${headerTopY.toFixed(2)} 141.73 -${headerHeight.toFixed(2)} re B`);
       newTableOps.push(`q 0 g BT /F2 9.50 Tf 114.50 ${headerTextY.toFixed(2)} Td (Ekstrakurikuler) Tj ET Q`);
 
-      // Sel Header 3: Keterangan (x: 221.10, w: 317.48)
       newTableOps.push(`0.957 0.965 0.996 rg 0 G 221.10 ${headerTopY.toFixed(2)} 317.48 -${headerHeight.toFixed(2)} re B`);
       newTableOps.push(`q 0 g BT /F2 9.50 Tf 353.50 ${headerTextY.toFixed(2)} Td (Keterangan) Tj ET Q`);
 
@@ -3428,18 +3699,15 @@
 
         const rowHeight = maxLines <= 2 ? 29.76 : 10 + maxLines * 10.5;
 
-        // Gambar 3 kolom isi tabel (No, Ekstrakurikuler, Keterangan) dengan fill putih dan garis batas hitam
         newTableOps.push(`1 1 1 rg 0 G 56.69 ${currentY.toFixed(2)} 22.68 -${rowHeight.toFixed(2)} re B`);
         newTableOps.push(`1 1 1 rg 0 G 79.37 ${currentY.toFixed(2)} 141.73 -${rowHeight.toFixed(2)} re B`);
         newTableOps.push(`1 1 1 rg 0 G 221.10 ${currentY.toFixed(2)} 317.48 -${rowHeight.toFixed(2)} re B`);
 
-        // Kolom 1: Nomor urut
         const noY = currentY - rowHeight / 2 - 2.7;
         newTableOps.push(
           `q 0 g BT /F1 9.00 Tf 65.46 ${noY.toFixed(2)} Td (${escapePdfLiteralString(noText)}) Tj ET Q`
         );
 
-        // Kolom 2: Nama Ekstrakurikuler
         const nameBlockHeight = nameLines.length * 10;
         let nameStartY = currentY - (rowHeight - nameBlockHeight) / 2 - 7.5;
         nameLines.forEach((nLine, lIdx) => {
@@ -3449,7 +3717,6 @@
           );
         });
 
-        // Kolom 3: Keterangan / Deskripsi Capaian
         const descBlockHeight = descLines.length * 10;
         let descStartY = currentY - (rowHeight - descBlockHeight) / 2 - 7.5;
         descLines.forEach((dLine, lIdx) => {
@@ -3466,39 +3733,73 @@
 
       const newTableBodyHeight = tableBodyTopY - currentY;
       const deltaY = newTableBodyHeight - oldTableBodyHeight;
-
-      const newLowestSignatureY = 111.8 - deltaY;
-      if (newLowestSignatureY < 48 && alertBox) {
-        alertBox.className = 'text-xs rounded-xl px-4 py-3 border bg-amber-500/10 border-amber-500/30 text-amber-200';
-        alertBox.textContent =
-          'Perhatian: Jumlah baris ekstrakurikuler cukup banyak sehingga blok tanda tangan mendekati garis footer bawah halaman. Disarankan maksimal 4 baris ekstrakurikuler agar proporsional.';
-        alertBox.classList.remove('hidden');
-      }
+      let movedToPage4 = false;
 
       const prefixStream = streamText.slice(0, tableCutStartIdx);
       const suffixStreamRaw = streamText.slice(hadirStartIdx);
 
-      const shiftedSuffixStream = shiftPdfOpsGlobal(
-        suffixStreamRaw,
-        oldHadirTopY + 5,
-        deltaY
-      );
+      if (isFourPageReport) {
+        movedToPage4 = true;
 
-      const finalStreamText = `${prefixStream}\n${newTableOps.join('\n')}\n${shiftedSuffixStream}`;
+        // 1. Pada Halaman 3: Hapus 3 tabel bawah dari Halaman 3 (pertahankan footer di y < 48)
+        const footerOnlySuffix = shiftPdfOpsGlobal(suffixStreamRaw, oldHadirTopY + 5, 900);
+        const finalPage3Stream = `${prefixStream}\n${newTableOps.join('\n')}\n${footerOnlySuffix}`;
+        encodePageContentStream(pdfDoc, ekskulPage, finalPage3Stream, isFlate, baseDict);
 
-      const latin1Bytes = new Uint8Array(finalStreamText.length);
-      for (let i = 0; i < finalStreamText.length; i++) {
-        latin1Bytes[i] = finalStreamText.charCodeAt(i) & 0xff;
+        // 2. Pada Halaman 4: Pertahankan blok identitas di atas (y > 725) utuh,
+        //    geser blok tanda tangan (y <= 725) turun sejauh 195 pt agar berada di bawah tabel dengan spasi ideal
+        const page4 = pages[ekskulPageIdx + 1];
+        const { width: p4Width } = page4.getSize();
+        const p4Data = decodePageContentStream(pdfDoc, page4);
+
+        const tablesTopY = 685.0;
+        const { ops: threeTablesOps, bottomY: tablesBottomY } = buildThreeBottomTablesOps(
+          pdfItem.attendanceData || { sakit: '0 hari', izin: '0 hari', alpha: '0 hari', catatanText: '-' },
+          tablesTopY
+        );
+
+        const signShiftDown = 195.0;
+        const shiftedPage4Stream = shiftPdfOpsGlobal(p4Data.streamText, 725, signShiftDown);
+        encodePageContentStream(pdfDoc, page4, shiftedPage4Stream, p4Data.isFlate, p4Data.baseDict);
+
+        // Tutup sisa jejak lama di bawah tabel bawah (tanpa menyentuh blok identitas di atas 725)
+        const clearTop = Math.min(722, tablesBottomY - 2);
+        const clearBottom = 55;
+        if (clearTop > clearBottom) {
+          page4.drawRectangle({
+            x: 40,
+            y: clearBottom,
+            width: (p4Width || 595.28) - 80,
+            height: clearTop - clearBottom,
+            color: rgb(1, 1, 1)
+          });
+        }
+
+        // Sisipkan 3 tabel tepat di atas blok tanda tangan yang sudah digeser turun
+        const afterShiftData = decodePageContentStream(pdfDoc, page4);
+        const finalPage4Stream = `${afterShiftData.streamText}\n${threeTablesOps.join('\n')}`;
+        encodePageContentStream(pdfDoc, page4, finalPage4Stream, afterShiftData.isFlate, afterShiftData.baseDict);
+      } else {
+        const newLowestSignatureY = 111.8 - deltaY;
+        if (newLowestSignatureY < 48 && alertBox) {
+          alertBox.className = 'text-xs rounded-xl px-4 py-3 border bg-amber-500/10 border-amber-500/30 text-amber-200';
+          alertBox.textContent =
+            'Perhatian: Jumlah baris ekstrakurikuler cukup banyak sehingga blok tanda tangan mendekati garis footer bawah halaman. Disarankan maksimal 4 baris ekstrakurikuler agar proporsional.';
+          alertBox.classList.remove('hidden');
+        }
+
+        const shiftedSuffixStream = shiftPdfOpsGlobal(
+          suffixStreamRaw,
+          oldHadirTopY + 5,
+          deltaY
+        );
+
+        const finalStreamText = `${prefixStream}\n${newTableOps.join('\n')}\n${shiftedSuffixStream}`;
+        encodePageContentStream(pdfDoc, ekskulPage, finalStreamText, isFlate, baseDict);
       }
 
-      const encodedBytes = isFlate ? pako.deflate(latin1Bytes) : latin1Bytes;
-      const baseDict = streamList[0] ? streamList[0].dict : pdfDoc.context.obj({ Filter: PDFName.of('FlateDecode') });
-      const newStream = PDFRawStream.of(baseDict, encodedBytes);
-      const newStreamRef = pdfDoc.context.register(newStream);
-      lastPage.node.set(PDFName.of('Contents'), newStreamRef);
-
       const pdfBytes = await pdfDoc.save();
-      return { pdfBytes, deltaY };
+      return { pdfBytes, deltaY, movedToPage4 };
     }
 
     async function downloadEditedPdfByIdx(idx) {
