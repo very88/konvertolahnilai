@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Konverter Olah Nilai, Leger &amp; Eligibel Kurmer — SMAN 1 Wongsorejo</title>
+  <title>Konverter Olah Nilai, Leger, Eligibel &amp; Rapor PDF — SMAN 1 Wongsorejo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -153,6 +156,17 @@
       transform: translateY(-1px);
     }
 
+    .btn-rose {
+      background: linear-gradient(135deg, #e11d48 0%, #db2777 100%);
+      box-shadow: 0 6px 20px -4px rgba(225, 29, 72, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+    }
+
+    .btn-rose:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
     .mode-tab {
       transition: all 0.2s ease;
     }
@@ -176,6 +190,13 @@
       border-color: rgba(251, 191, 36, 0.48);
       color: #ffffff;
       box-shadow: 0 4px 16px -4px rgba(245, 158, 11, 0.3);
+    }
+
+    .mode-tab-active-pdf {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.2) 0%, rgba(219, 39, 119, 0.24) 100%);
+      border-color: rgba(251, 113, 133, 0.48);
+      color: #ffffff;
+      box-shadow: 0 4px 16px -4px rgba(244, 63, 94, 0.32);
     }
 
     ::-webkit-scrollbar {
@@ -235,36 +256,36 @@
       <div class="inline-flex items-center gap-2 text-xs font-medium text-sky-400 mb-2.5">
         <span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20 font-mono-code">E-RAPOR KURMER</span>
         <span class="text-slate-600">•</span>
-        <span class="text-slate-400">Reverse-to-Forward, Leger &amp; Eligibel Engine</span>
+        <span class="text-slate-400">Olah Nilai, Leger, Eligibel &amp; Editor Cetak PDF</span>
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-        Olah Nilai Rapor, <span class="bg-gradient-to-r from-sky-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">Peringkat Leger &amp; Eligibel</span>
+        Olah Nilai Rapor, <span class="bg-gradient-to-r from-sky-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">Peringkat Leger &amp; Rapor PDF</span>
       </h1>
       <p class="mt-3 text-sm sm:text-[15px] text-slate-400 leading-relaxed">
-        Kelola pengolahan nilai rapor <strong>Logika Terbalik</strong> untuk guru mapel, hitung otomatis <strong>Jumlah Nilai &amp; Peringkat Leger</strong> untuk wali kelas, serta susun <strong>Peringkat Eligibel per Mata Pelajaran</strong>.
+        Kelola pengolahan nilai rapor <strong>Logika Terbalik</strong>, hitung otomatis <strong>Jumlah Nilai &amp; Peringkat Leger</strong>, susun <strong>Peringkat Eligibel per Mapel</strong>, serta tambahkan <strong>Ekstrakurikuler pada Cetakan Rapor PDF</strong> tanpa mengubah format asli E-Rapor.
       </p>
     </header>
 
-    <!-- Mode Switcher Tabs (3 Menu Utama) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-7">
+    <!-- Mode Switcher Tabs (4 Menu Utama) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
       <button
         id="tabBtnRapor"
         type="button"
         onclick="switchAppMode('rapor')"
-        class="mode-tab mode-tab-active-rapor rounded-2xl p-4 border border-slate-800 bg-slate-900/50 text-left cursor-pointer flex items-start gap-3.5"
+        class="mode-tab mode-tab-active-rapor rounded-2xl p-4 border border-slate-800 bg-slate-900/50 text-left cursor-pointer flex items-start gap-3"
       >
-        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
           </svg>
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-sm font-bold text-white">1. Konverter Olah Nilai</span>
-            <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">Guru Mapel</span>
+            <span class="text-xs font-bold text-white">1. Konverter Nilai</span>
+            <span class="font-mono-code text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">Mapel</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-            Unduh template logika terbalik (isi kolom W) &amp; konversi kembali ke format hitung maju E-Rapor.
+          <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+            Template logika terbalik &amp; konversi hitung maju E-Rapor.
           </p>
         </div>
       </button>
@@ -273,20 +294,20 @@
         id="tabBtnLeger"
         type="button"
         onclick="switchAppMode('leger')"
-        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3.5"
+        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3"
       >
-        <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center shrink-0 mt-0.5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-sm font-bold text-white">2. Peringkat Leger</span>
-            <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Wali Kelas</span>
+            <span class="text-xs font-bold text-white">2. Peringkat Leger</span>
+            <span class="font-mono-code text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Wali Kelas</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-            Unggah leger E-Rapor untuk menambah kolom Jumlah Nilai &amp; Peringkat total semua mapel.
+          <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+            Tambah kolom Jumlah Nilai &amp; Peringkat pada leger Excel.
           </p>
         </div>
       </button>
@@ -295,20 +316,42 @@
         id="tabBtnEligibel"
         type="button"
         onclick="switchAppMode('eligibel')"
-        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3.5"
+        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3"
       >
-        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+        <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-sm font-bold text-white">3. Eligibel</span>
-            <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">Per Mapel</span>
+            <span class="text-xs font-bold text-white">3. Eligibel</span>
+            <span class="font-mono-code text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">Per Mapel</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-            Unggah leger E-Rapor &amp; unduh leger peringkat siswa berdasarkan besaran nilai tiap mata pelajaran.
+          <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+            Susun peringkat siswa berdasarkan nilai tiap mata pelajaran.
+          </p>
+        </div>
+      </button>
+
+      <button
+        id="tabBtnPdf"
+        type="button"
+        onclick="switchAppMode('pdf')"
+        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3"
+      >
+        <div class="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-white">4. Edit Ekstrakurikuler Rapor PDF</span>
+            <span class="font-mono-code text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">PDF</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+            Tambah/ubah ekstrakurikuler di cetak PDF rapor tanpa ubah tata letak asli.
           </p>
         </div>
       </button>
@@ -572,11 +615,11 @@
               <tr>
                 <th class="px-3.5 py-3 font-semibold">No</th>
                 <th class="px-3.5 py-3 font-semibold">Nama Peserta Didik</th>
-                <th class="px-3 py-3 text-center font-semibold">Formatif 1–4</th>
-                <th class="px-3 py-3 text-center font-semibold">Sumatif 1–4</th>
-                <th class="px-3 py-3 text-center font-semibold">STS</th>
-                <th class="px-3 py-3 text-center font-semibold">SAS</th>
-                <th class="px-3 py-3 text-center font-semibold text-emerald-400">Nilai Rapor</th>
+                <th class="px-3.5 py-3 text-center font-semibold">Formatif 1–4</th>
+                <th class="px-3.5 py-3 text-center font-semibold">Sumatif 1–4</th>
+                <th class="px-3.5 py-3 text-center font-semibold">STS</th>
+                <th class="px-3.5 py-3 text-center font-semibold">SAS</th>
+                <th class="px-3.5 py-3 text-center font-semibold text-emerald-400">Nilai Rapor</th>
                 <th class="px-3.5 py-3 font-semibold">Deskripsi Otomatis (Tertinggi &amp; Terendah)</th>
               </tr>
             </thead>
@@ -730,10 +773,10 @@
               <tr>
                 <th class="px-3.5 py-3 font-semibold">No Absen</th>
                 <th class="px-3.5 py-3 font-semibold">Nama Peserta Didik</th>
-                <th class="px-3 py-3 text-center font-semibold text-amber-300">IPA + IPS</th>
-                <th class="px-3 py-3 text-center font-semibold text-sky-300">Agama + PKN</th>
-                <th class="px-3 py-3 text-center font-semibold">Rata-rata</th>
-                <th class="px-3 py-3 text-center font-semibold text-emerald-400">Jumlah Nilai</th>
+                <th class="px-3.5 py-3 text-center font-semibold text-amber-300">IPA + IPS</th>
+                <th class="px-3.5 py-3 text-center font-semibold text-sky-300">Agama + PKN</th>
+                <th class="px-3.5 py-3 text-center font-semibold">Rata-rata</th>
+                <th class="px-3.5 py-3 text-center font-semibold text-emerald-400">Jumlah Nilai</th>
                 <th class="px-3.5 py-3 text-center font-semibold text-indigo-300">Peringkat</th>
               </tr>
             </thead>
@@ -893,33 +936,216 @@
       </section>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- PANEL MODE 4: EDIT EKSTRAKURIKULER RAPOR PDF (PRESERVASI CETAK ASLI)  -->
+    <!-- ===================================================================== -->
+    <div id="pdfModeContainer" class="hidden">
+      <!-- Panduan Singkat Editor Rapor PDF -->
+      <section class="panel-card rounded-2xl p-5 sm:p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </div>
+            <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Editor Ekstrakurikuler pada Cetakan Rapor PDF</h2>
+          </div>
+          <span class="text-[11px] text-slate-400">Format &amp; susunan halaman asli E-Rapor tetap utuh 100%</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/25">LANGKAH 1</span>
+              <span class="text-xs font-bold text-white">Unggah File Rapor PDF</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Unggah file PDF rapor E-Rapor siswa (contoh: <code class="font-mono-code text-rose-300">Rapor_NAMA_SISWA.pdf</code>). Sistem otomatis membaca identitas murid dan daftar ekstrakurikuler pada halaman terakhir.
+            </p>
+          </div>
+
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25">LANGKAH 2</span>
+              <span class="text-xs font-bold text-white">Tambah / Edit Ekskul</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Tambahkan baris ekstrakurikuler baru atau ubah keterangan yang sudah ada. Tersedia generator kalimat otomatis sesuai nama ekstrakurikuler yang dipilih.
+            </p>
+          </div>
+
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">LANGKAH 3</span>
+              <span class="text-xs font-bold text-white">Unduh PDF Hasil Edit</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Tabel ekstrakurikuler digambar ulang memakai font &amp; garis identik, dan bagian <strong class="text-slate-200">Ketidakhadiran, Catatan, serta Tanda Tangan</strong> bergeser turun serentak tanpa bertumpuk.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Upload PDF Section -->
+      <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-rose-500/15 text-rose-300 font-mono-code text-xs font-bold border border-rose-500/30">PDF</span>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Unggah File Cetak Rapor (.pdf)</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
+              Unggah satu atau beberapa file PDF rapor siswa sekaligus untuk mengedit bagian Ekstrakurikuler.
+            </p>
+          </div>
+
+          <button
+            id="btnDownloadAllPdf"
+            type="button"
+            onclick="downloadAllPdfZip()"
+            class="hidden btn-emerald text-white text-xs font-bold px-4 py-2.5 rounded-xl items-center gap-2 cursor-pointer self-start sm:self-center"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Unduh Semua Rapor PDF (.ZIP)</span>
+          </button>
+        </div>
+
+        <!-- PDF Dropzone -->
+        <div
+          id="pdfDropzone"
+          onclick="document.getElementById('pdfFileInput').click()"
+          class="dropzone-shell rounded-2xl py-10 px-6 text-center cursor-pointer group"
+        >
+          <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" multiple class="hidden" />
+          <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700/80 group-hover:border-rose-400/50 group-hover:bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto mb-3.5 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-white group-hover:text-rose-200 transition">
+            Pilih file Rapor PDF (.pdf) atau seret &amp; lepas ke area ini
+          </p>
+          <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
+            Mendukung multi-file PDF rapor siswa. Seluruh halaman, margin, font, dan tanda tangan tetap identik dengan dokumen asli.
+          </p>
+        </div>
+
+        <!-- Loaded PDF Files List -->
+        <div id="pdfFilesListContainer" class="mt-6 space-y-2.5 hidden"></div>
+      </section>
+
+      <!-- PDF Ekstrakurikuler Interactive Editor & Live Preview -->
+      <section id="pdfEditorSection" class="hidden panel-card rounded-2xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-800/80">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+              <h3 id="pdfEditorTitle" class="text-base font-bold text-white tracking-tight">Editor Ekstrakurikuler Rapor</h3>
+              <span id="pdfStudentBadge" class="font-mono-code text-[11px] px-2.5 py-0.5 rounded-md bg-slate-900 text-sky-300 border border-slate-800"></span>
+            </div>
+            <p id="pdfEditorSubtitle" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="addPdfEkskulRow()"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer transition flex items-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Tambah Ekstrakurikuler</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="downloadCurrentEditedPdf()"
+              class="btn-rose px-4 py-2 rounded-lg text-xs font-bold text-white cursor-pointer flex items-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              <span>Download Rapor PDF Hasil Edit</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- Left: Form Editor Rows -->
+          <div class="xl:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">Daftar Ekstrakurikuler Tercetak di Halaman Terakhir</span>
+              <span id="pdfShiftStatus" class="font-mono-code text-[11px] text-slate-400"></span>
+            </div>
+
+            <div id="pdfEkskulRowsContainer" class="space-y-3"></div>
+
+            <div id="pdfEditorAlert" class="hidden text-xs rounded-xl px-4 py-3 border"></div>
+          </div>
+
+          <!-- Right: Live Visual Layout Preview of Last Page -->
+          <div class="xl:col-span-5">
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3.5">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  Pratinjau Halaman Terakhir (Hasil Cetak)
+                </span>
+                <span class="font-mono-code text-[10px] text-slate-500">A4 • Real-time</span>
+              </div>
+              <div class="rounded-lg overflow-hidden bg-white shadow-inner border border-slate-700 flex items-center justify-center min-h-[380px]">
+                <canvas id="pdfPreviewCanvas" class="w-full h-auto block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <!-- Minimal Footer -->
     <footer class="pt-4 pb-8 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div>SMAN 1 Wongsorejo • Pengolahan Nilai Rapor, Leger &amp; Eligibel Kurikulum Merdeka</div>
+      <div>SMAN 1 Wongsorejo • Pengolahan Nilai Rapor, Leger, Eligibel &amp; Rapor PDF Kurikulum Merdeka</div>
       <div class="font-mono-code text-[11px] text-slate-400">POWERED BY VERY88</div>
     </footer>
-  </div>
+  </main>
 
   <script>
+    // Konfigurasi Worker PDF.js
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     // =========================================================================
-    // 0. NAVIGASI TAB MODE (KONVERTER RAPOR VS LEGER VS ELIGIBEL)
+    // 0. NAVIGASI TAB MODE (KONVERTER RAPOR VS LEGER VS ELIGIBEL VS PDF)
     // =========================================================================
     function switchAppMode(mode) {
       const raporContainer = document.getElementById('raporModeContainer');
       const legerContainer = document.getElementById('legerModeContainer');
       const eligibelContainer = document.getElementById('eligibelModeContainer');
+      const pdfContainer = document.getElementById('pdfModeContainer');
 
       const tabRapor = document.getElementById('tabBtnRapor');
       const tabLeger = document.getElementById('tabBtnLeger');
       const tabEligibel = document.getElementById('tabBtnEligibel');
+      const tabPdf = document.getElementById('tabBtnPdf');
 
       raporContainer.classList.add('hidden');
       legerContainer.classList.add('hidden');
       eligibelContainer.classList.add('hidden');
+      pdfContainer.classList.add('hidden');
 
       tabRapor.classList.remove('mode-tab-active-rapor');
       tabLeger.classList.remove('mode-tab-active-leger');
       tabEligibel.classList.remove('mode-tab-active-eligibel');
+      tabPdf.classList.remove('mode-tab-active-pdf');
 
       if (mode === 'rapor') {
         raporContainer.classList.remove('hidden');
@@ -930,6 +1156,9 @@
       } else if (mode === 'eligibel') {
         eligibelContainer.classList.remove('hidden');
         tabEligibel.classList.add('mode-tab-active-eligibel');
+      } else if (mode === 'pdf') {
+        pdfContainer.classList.remove('hidden');
+        tabPdf.classList.add('mode-tab-active-pdf');
       }
     }
 
@@ -2043,7 +2272,6 @@
     }
 
     function parseSubjectDescriptions(ws, startRow) {
-      // Membaca daftar "KODE : Nama Mata Pelajaran" di bagian bawah leger (mulai baris setelah siswa)
       const descMap = {};
       for (let r = startRow; r <= ws.rowCount; r++) {
         for (let c = 1; c <= 5; c++) {
@@ -2072,7 +2300,6 @@
         throw new Error(`File "${file.name}" tidak memiliki worksheet yang valid.`);
       }
 
-      // 1. Deteksi posisi kolom 'Ketidakhadiran'
       let ketidakhadiranCol = null;
       const maxCol = Math.max(srcWs.columnCount || 35, 35);
       for (let c = 5; c <= maxCol; c++) {
@@ -2087,7 +2314,6 @@
         throw new Error(`Kolom "Ketidakhadiran" tidak ditemukan pada baris 4 file "${file.name}". Pastikan file merupakan format leger E-Rapor.`);
       }
 
-      // 2. Deteksi baris siswa (mulai baris 8)
       let lastStudentRow = 7;
       for (let r = 8; r <= srcWs.rowCount; r++) {
         const noVal = extractRawValue(srcWs.getCell(r, 1));
@@ -2107,7 +2333,6 @@
       const sekolahLabel = String(extractRawValue(srcWs.getCell('C2')) || ': SMAN 1 WONGSOREJO').replace(/^:\s*/, '').trim();
       const kelasLabel = String(extractRawValue(srcWs.getCell('C3')) || '').replace(/^:\s*/, '').trim();
 
-      // 3. Kumpulkan mapel unik + nama panjang mapel dari bagian Keterangan Mapel
       const descMap = parseSubjectDescriptions(srcWs, lastStudentRow + 1);
       const codeOccurrence = {};
       const seenIpaIps = new Set();
@@ -2141,7 +2366,6 @@
         throw new Error(`Tidak ditemukan kolom mata pelajaran pada baris 5 di file "${file.name}".`);
       }
 
-      // 4. Baca data siswa dasar
       const baseStudents = [];
       for (let r = 8; r <= lastStudentRow; r++) {
         baseStudents.push({
@@ -2153,14 +2377,12 @@
         });
       }
 
-      // 5. Bangun Workbook Baru: Sheet 1 = Ringkasan Eligibel, lalu 1 Sheet per Mata Pelajaran
       const outWb = new ExcelJS.Workbook();
       const usedSheetNames = new Set();
 
       const summarySheetName = sanitizeSheetTitle('Ringkasan per Mapel', usedSheetNames);
       const wsSummary = outWb.addWorksheet(summarySheetName);
 
-      // Header Ringkasan
       wsSummary.mergeCells('A1:G1');
       wsSummary.getCell('A1').value = `REKAPITULASI ELIGIBEL PER MATA PELAJARAN — ${sekolahLabel}`;
       wsSummary.getCell('A1').font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FF0F172A' } };
@@ -2190,7 +2412,6 @@
       const subjectsPreviewList = [];
 
       subjects.forEach((subj, sIdx) => {
-        // Kumpulkan skor siswa untuk mapel ini
         const entries = baseStudents.map(st => {
           const rawScore = extractRawValue(srcWs.getCell(st.rowIdx, subj.colIdx));
           const numScore = rawScore !== null && rawScore !== '' && !isNaN(Number(rawScore)) ? Number(rawScore) : null;
@@ -2201,7 +2422,6 @@
           };
         });
 
-        // Urutkan dari nilai tertinggi ke terendah (nilai kosong di paling bawah)
         entries.sort((a, b) => {
           if (a.score === null && b.score === null) return Number(a.noAbsen) - Number(b.noAbsen);
           if (a.score === null) return 1;
@@ -2210,7 +2430,6 @@
           return Number(a.noAbsen) - Number(b.noAbsen);
         });
 
-        // Hitung peringkat kompetisi standar (1, 2, 2, 4...)
         const validScores = entries.filter(e => e.score !== null).map(e => e.score);
         entries.forEach(e => {
           if (e.score !== null) {
@@ -2229,7 +2448,6 @@
           .map(e => e.name)
           .join(', ');
 
-        // Tulis baris pada sheet Ringkasan
         const sumRow = wsSummary.getRow(5 + sIdx);
         const sumRowVals = [
           sIdx + 1,
@@ -2256,7 +2474,6 @@
           };
         });
 
-        // Buat Sheet Khusus untuk Mata Pelajaran ini
         const tabLabel = subj.fullName !== subj.code ? `${subj.code} - ${subj.fullName}` : subj.code;
         const sheetTitle = sanitizeSheetTitle(tabLabel, usedSheetNames);
         const wsSubj = outWb.addWorksheet(sheetTitle);
@@ -2591,6 +2808,706 @@
           `;
         })
         .join('');
+    }
+
+    // =========================================================================
+    // 8. LOGIKA EDITOR EKSTRAKURIKULER CETAKAN RAPOR PDF (PRESERVASI LAYOUT)
+    // =========================================================================
+    const loadedPdfFiles = [];
+    let currentPdfIdx = null;
+    let pdfRenderDebounce = null;
+
+    const EKSKUL_PRESET_DESCRIPTIONS = {
+      'Pramuka': 'Aktif mengikuti kegiatan kepramukaan, menunjukkan kedisiplinan, kemandirian, dan kerja sama tim yang sangat baik.',
+      'Volly': 'Sangat baik dalam melakukan service, passing, blok dan smash pada permainan bola voli.',
+      'Futsal': 'Menunjukkan keterampilan teknik dasar futsal, kelincahan, sportivitas, dan kerja sama tim dengan sangat baik.',
+      'PMR': 'Aktif dalam kegiatan Palang Merah Remaja, memiliki kepedulian sosial, keterampilan pertolongan pertama, dan tanggung jawab yang sangat baik.',
+      'Paskibraka': 'Menunjukkan kedisiplinan tinggi, ketegasan baris-berbaris, tanggung jawab, dan jiwa kepemimpinan yang sangat baik.',
+      'Tari': 'Menunjukkan keluwesan gerak, ekspresi seni tari tradisional maupun kreasi, serta kreativitas yang sangat baik.',
+      'Musik': 'Menunjukkan kemampuan olah vokal/instrumen musik, kekompakan, dan kreativitas seni dengan sangat baik.',
+      'KIR': 'Menunjukkan kemampuan berpikir kritis, rasa ingin tahu ilmiah, dan keterampilan penyusunan karya tulis ilmiah dengan sangat baik.',
+      'WisTV': 'Menunjukkan kreativitas produksi konten jurnalistik sekolah, kerja sama tim, dan tanggung jawab yang sangat baik.',
+      'Bela Diri': 'Menunjukkan penguasaan teknik dasar bela diri dengan sangat baik, disiplin, percaya diri, dan memiliki semangat latihan yang tinggi.'
+    };
+
+    const pdfDropzone = document.getElementById('pdfDropzone');
+    const pdfFileInput = document.getElementById('pdfFileInput');
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      pdfDropzone.addEventListener(evtName, e => {
+        e.preventDefault();
+        pdfDropzone.classList.add('dropzone-active');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evtName => {
+      pdfDropzone.addEventListener(evtName, e => {
+        e.preventDefault();
+        pdfDropzone.classList.remove('dropzone-active');
+      });
+    });
+
+    pdfDropzone.addEventListener('drop', e => {
+      const files = Array.from(e.dataTransfer.files || []).filter(f =>
+        f.name.toLowerCase().endsWith('.pdf')
+      );
+      if (files.length) handlePdfFiles(files);
+    });
+
+    pdfFileInput.addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      if (files.length) handlePdfFiles(files);
+      pdfFileInput.value = '';
+    });
+
+    async function parsePdfInfoAndEkskul(arrayBuffer, filename) {
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0) });
+      const pdfDoc = await loadingTask.promise;
+      const numPages = pdfDoc.numPages;
+      const lastPage = await pdfDoc.getPage(numPages);
+      const textContent = await lastPage.getTextContent();
+
+      const items = textContent.items.map(it => ({
+        text: it.str,
+        x: it.transform[4],
+        y: it.transform[5],
+        w: it.width
+      }));
+
+      let studentName = filename.replace(/^Rapor_/i, '').replace(/\.pdf$/i, '').replace(/_/g, ' ');
+      let studentClass = '';
+      for (const it of items) {
+        if (it.y > 765 && it.x > 165 && it.x < 380 && it.text.trim() && it.text.trim() !== ':') {
+          studentName = it.text.trim();
+        }
+        if (it.y > 765 && it.x > 480 && it.text.trim() && it.text.trim() !== ':') {
+          studentClass = it.text.trim();
+        }
+      }
+
+      const ekskulHeader = items.find(it => it.text.replace(/\s+/g, '').toLowerCase() === 'ekstrakurikuler');
+      const ketHeader = items.find(
+        it =>
+          it.text.replace(/\s+/g, '').toLowerCase() === 'keterangan' &&
+          ekskulHeader &&
+          Math.abs(it.y - ekskulHeader.y) < 12
+      );
+      const hadirHeader = items.find(it => it.text.replace(/\s+/g, '').toLowerCase() === 'ketidakhadiran');
+
+      const parsedEkskul = [];
+      if (ekskulHeader && hadirHeader) {
+        const yTopLimit = ekskulHeader.y - 6;
+        const yBotLimit = hadirHeader.y + 8;
+
+        // Batas pemisah kolom dinamis berdasarkan koordinat tabel E-Rapor (No: 56.69, Ekskul: 79.37, Keterangan: 221.10)
+        const nameColMinX = 76;
+        const descColMinX = 218;
+
+        const rowItems = items
+          .filter(it => it.y < yTopLimit && it.y > yBotLimit && it.text.trim() !== '')
+          .sort((a, b) => b.y - a.y || a.x - b.x);
+
+        const noMarkers = rowItems.filter(
+          it => it.x < nameColMinX && (/^\d+$/.test(it.text.trim()) || it.text.trim() === '-')
+        );
+
+        if (noMarkers.length > 0) {
+          for (let i = 0; i < noMarkers.length; i++) {
+            const currNo = noMarkers[i];
+            const upperY = i === 0 ? yTopLimit : (noMarkers[i - 1].y + currNo.y) / 2;
+            const lowerY = i === noMarkers.length - 1 ? yBotLimit : (currNo.y + noMarkers[i + 1].y) / 2;
+
+            const nameParts = rowItems
+              .filter(it => it.x >= nameColMinX && it.x < descColMinX && it.y <= upperY && it.y > lowerY)
+              .sort((a, b) => b.y - a.y || a.x - b.x)
+              .map(it => it.text.trim());
+
+            const descParts = rowItems
+              .filter(it => it.x >= descColMinX && it.y <= upperY && it.y > lowerY)
+              .sort((a, b) => b.y - a.y || a.x - b.x)
+              .map(it => it.text.trim());
+
+            const nameJoined = nameParts.join(' ').replace(/\s+/g, ' ').trim();
+            const descJoined = descParts.join(' ').replace(/\s+/g, ' ').trim();
+
+            if (nameJoined !== '-' || descJoined !== '-') {
+              parsedEkskul.push({
+                name: nameJoined === '-' ? '' : nameJoined,
+                desc: descJoined === '-' ? '' : descJoined
+              });
+            }
+          }
+        }
+      }
+
+      if (parsedEkskul.length === 0) {
+        parsedEkskul.push({ name: '', desc: '' });
+      }
+
+      return {
+        numPages,
+        studentName,
+        studentClass,
+        ekskulList: parsedEkskul
+      };
+    }
+
+    async function handlePdfFiles(files) {
+      const listContainer = document.getElementById('pdfFilesListContainer');
+      listContainer.classList.remove('hidden');
+
+      for (const file of files) {
+        const loadingCard = document.createElement('div');
+        loadingCard.className = 'rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 text-xs text-rose-300 flex items-center gap-3';
+        loadingCard.innerHTML = `<span class="w-4 h-4 border-2 border-rose-400 border-t-transparent rounded-full animate-spin"></span><span>Membaca PDF <strong>${escapeHtml(file.name)}</strong>...</span>`;
+        listContainer.prepend(loadingCard);
+
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const parsed = await parsePdfInfoAndEkskul(arrayBuffer, file.name);
+          const idx =
+            loadedPdfFiles.push({
+              originalName: file.name,
+              originalBytes: new Uint8Array(arrayBuffer),
+              studentName: parsed.studentName,
+              studentClass: parsed.studentClass,
+              numPages: parsed.numPages,
+              ekskulList: parsed.ekskulList
+            }) - 1;
+
+          loadingCard.remove();
+          renderPdfFileList();
+          openPdfEditor(idx);
+        } catch (err) {
+          loadingCard.className = 'rounded-xl bg-rose-500/10 border border-rose-500/30 p-3.5 text-xs text-rose-200';
+          loadingCard.textContent = `Gagal membaca ${file.name}: ${err.message}`;
+        }
+      }
+
+      const btnAllPdf = document.getElementById('btnDownloadAllPdf');
+      if (loadedPdfFiles.length > 1) {
+        btnAllPdf.classList.remove('hidden');
+        btnAllPdf.classList.add('inline-flex');
+      }
+    }
+
+    function renderPdfFileList() {
+      const listContainer = document.getElementById('pdfFilesListContainer');
+      listContainer.innerHTML = loadedPdfFiles
+        .map((item, idx) => {
+          const isSelected = idx === currentPdfIdx;
+          const activeCount = item.ekskulList.filter(e => e.name.trim() !== '' || e.desc.trim() !== '').length;
+          return `
+            <div class="rounded-xl p-3.5 border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              isSelected
+                ? 'bg-rose-500/10 border-rose-500/40'
+                : 'bg-slate-900/75 border-slate-800 hover:border-slate-700'
+            }">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/25">
+                    Hal. ${item.numPages}
+                  </span>
+                  <span class="text-sm font-bold text-white truncate">${escapeHtml(item.studentName)}</span>
+                  ${item.studentClass ? `<span class="font-mono-code text-[11px] text-slate-400">(${escapeHtml(item.studentClass)})</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-400 mt-1">
+                  File: <span class="text-slate-300">${escapeHtml(item.originalName)}</span> •
+                  Ekstrakurikuler aktif: <span class="text-emerald-300 font-semibold">${activeCount} kegiatan</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="openPdfEditor(${idx})"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                    isSelected
+                      ? 'bg-rose-600 text-white'
+                      : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                  }"
+                >
+                  ${isSelected ? 'Sedang Diedit' : 'Pilih & Edit'}
+                </button>
+                <button
+                  type="button"
+                  onclick="downloadEditedPdfByIdx(${idx})"
+                  class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold text-white cursor-pointer flex items-center gap-1.5"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+                  </svg>
+                  <span>Download</span>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function openPdfEditor(idx) {
+      const item = loadedPdfFiles[idx];
+      if (!item) return;
+
+      currentPdfIdx = idx;
+      renderPdfFileList();
+
+      const section = document.getElementById('pdfEditorSection');
+      const title = document.getElementById('pdfEditorTitle');
+      const badge = document.getElementById('pdfStudentBadge');
+      const subtitle = document.getElementById('pdfEditorSubtitle');
+
+      section.classList.remove('hidden');
+      title.textContent = `Editor Ekstrakurikuler: ${item.studentName}`;
+      badge.textContent = item.studentClass ? `Kelas ${item.studentClass} • Hal. ${item.numPages}` : `Halaman ${item.numPages}`;
+      subtitle.textContent = `Edit atau tambahkan baris ekstrakurikuler beserta kolom keterangan di bawah ini; tata letak Ketidakhadiran, Catatan, dan Tanda Tangan otomatis menyesuaikan tanpa bertumpuk.`;
+
+      renderPdfEkskulFormRows();
+      schedulePdfLivePreview();
+    }
+
+    function renderPdfEkskulFormRows() {
+      if (currentPdfIdx === null) return;
+      const item = loadedPdfFiles[currentPdfIdx];
+      const container = document.getElementById('pdfEkskulRowsContainer');
+
+      const presetOptions = Object.keys(EKSKUL_PRESET_DESCRIPTIONS)
+        .map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`)
+        .join('');
+
+      container.innerHTML = item.ekskulList
+        .map((row, rIdx) => {
+          return `
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25">
+                  BARIS #${rIdx + 1}
+                </span>
+                <div class="flex items-center gap-2">
+                  <select
+                    onchange="applyEkskulPreset(${rIdx}, this.value); this.value='';"
+                    class="text-[11px] bg-slate-950 border border-slate-700 text-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:border-sky-500"
+                  >
+                    <option value="">+ Pilih Template Ekskul...</option>
+                    ${presetOptions}
+                  </select>
+                  ${
+                    item.ekskulList.length > 1
+                      ? `<button type="button" onclick="removePdfEkskulRow(${rIdx})" class="text-[11px] px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">Hapus</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nama Ekstrakurikuler</label>
+                <input
+                  type="text"
+                  value="${escapeHtml(row.name)}"
+                  placeholder="Contoh: Pramuka, Volly, PMR, Paskibraka..."
+                  oninput="updatePdfEkskulField(${rIdx}, 'name', this.value)"
+                  class="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500/60"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Keterangan / Deskripsi Capaian</label>
+                <textarea
+                  rows="2"
+                  placeholder="Tuliskan deskripsi capaian ekstrakurikuler siswa..."
+                  oninput="updatePdfEkskulField(${rIdx}, 'desc', this.value)"
+                  class="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-rose-500/60 leading-relaxed"
+                >${escapeHtml(row.desc)}</textarea>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function addPdfEkskulRow() {
+      if (currentPdfIdx === null) return;
+      const item = loadedPdfFiles[currentPdfIdx];
+      item.ekskulList.push({ name: '', desc: '' });
+      renderPdfEkskulFormRows();
+      renderPdfFileList();
+      schedulePdfLivePreview();
+    }
+
+    function removePdfEkskulRow(rIdx) {
+      if (currentPdfIdx === null) return;
+      const item = loadedPdfFiles[currentPdfIdx];
+      item.ekskulList.splice(rIdx, 1);
+      if (item.ekskulList.length === 0) {
+        item.ekskulList.push({ name: '', desc: '' });
+      }
+      renderPdfEkskulFormRows();
+      renderPdfFileList();
+      schedulePdfLivePreview();
+    }
+
+    function applyEkskulPreset(rIdx, presetKey) {
+      if (!presetKey || currentPdfIdx === null) return;
+      const item = loadedPdfFiles[currentPdfIdx];
+      item.ekskulList[rIdx].name = presetKey;
+      item.ekskulList[rIdx].desc = EKSKUL_PRESET_DESCRIPTIONS[presetKey] || '';
+      renderPdfEkskulFormRows();
+      renderPdfFileList();
+      schedulePdfLivePreview();
+    }
+
+    function updatePdfEkskulField(rIdx, field, val) {
+      if (currentPdfIdx === null) return;
+      const item = loadedPdfFiles[currentPdfIdx];
+      item.ekskulList[rIdx][field] = val;
+      renderPdfFileList();
+      schedulePdfLivePreview();
+    }
+
+    function schedulePdfLivePreview() {
+      clearTimeout(pdfRenderDebounce);
+      pdfRenderDebounce = setTimeout(async () => {
+        if (currentPdfIdx === null) return;
+        try {
+          const { pdfBytes, deltaY } = await buildModifiedPdfBytes(loadedPdfFiles[currentPdfIdx]);
+          const shiftStatus = document.getElementById('pdfShiftStatus');
+          if (shiftStatus) {
+            shiftStatus.textContent =
+              Math.abs(deltaY) < 0.1
+                ? 'Posisi bawah tetap (0 pt)'
+                : deltaY > 0
+                ? `Geser turun: ${deltaY.toFixed(1)} pt`
+                : `Geser naik: ${Math.abs(deltaY).toFixed(1)} pt`;
+          }
+          await renderPdfLastPageToCanvas(pdfBytes);
+        } catch (err) {
+          console.error('Preview PDF error:', err);
+        }
+      }, 250);
+    }
+
+    async function renderPdfLastPageToCanvas(pdfBytes) {
+      const canvas = document.getElementById('pdfPreviewCanvas');
+      if (!canvas) return;
+      const loadingTask = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+      const pdfDoc = await loadingTask.promise;
+      const lastPage = await pdfDoc.getPage(pdfDoc.numPages);
+
+      const viewport = lastPage.getViewport({ scale: 1.45 });
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await lastPage.render({ canvasContext: ctx, viewport }).promise;
+    }
+
+    function wrapTextLines(text, maxChars) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return [''];
+      const words = clean.split(' ');
+      const lines = [];
+      let current = '';
+
+      for (const word of words) {
+        if (word.length > maxChars) {
+          if (current) {
+            lines.push(current);
+            current = '';
+          }
+          for (let i = 0; i < word.length; i += maxChars) {
+            lines.push(word.slice(i, i + maxChars));
+          }
+          continue;
+        }
+        if (!current) {
+          current = word;
+        } else if ((current + ' ' + word).length <= maxChars) {
+          current += ' ' + word;
+        } else {
+          lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function escapePdfLiteralString(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)')
+        .replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ');
+    }
+
+    // Geser seluruh operator PDF (re, Td, m, l) yang berada di bawah batas thresholdY dan di atas footer (y > 45)
+    function shiftPdfOpsGlobal(opsText, thresholdY, deltaY) {
+      if (Math.abs(deltaY) < 0.01) return opsText;
+
+      const segments = opsText.split(/(\((?:\\.|[^\\()])*\))/g);
+
+      for (let i = 0; i < segments.length; i += 2) {
+        let code = segments[i];
+
+        // 1. Geser kotak persegi panjang: "x y w h re"
+        code = code.replace(
+          /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+re\b/g,
+          (match, xStr, yStr, wStr, hStr) => {
+            const x = parseFloat(xStr);
+            const y = parseFloat(yStr);
+            if (x < 1000 && y <= thresholdY && y > 45) {
+              return `${xStr} ${(y - deltaY).toFixed(2)} ${wStr} ${hStr} re`;
+            }
+            return match;
+          }
+        );
+
+        // 2. Geser posisi teks: "x y Td"
+        code = code.replace(
+          /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+Td\b/g,
+          (match, xStr, yStr) => {
+            const x = parseFloat(xStr);
+            const y = parseFloat(yStr);
+            if (x < 1000 && y <= thresholdY && y > 45) {
+              return `${xStr} ${(y - deltaY).toFixed(2)} Td`;
+            }
+            return match;
+          }
+        );
+
+        // 3. Geser garis vektor: "x y m" atau "x y l"
+        code = code.replace(
+          /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+([ml])\b/g,
+          (match, xStr, yStr, op) => {
+            const x = parseFloat(xStr);
+            const y = parseFloat(yStr);
+            if (x < 1000 && y <= thresholdY && y > 45) {
+              return `${xStr} ${(y - deltaY).toFixed(2)} ${op}`;
+            }
+            return match;
+          }
+        );
+
+        segments[i] = code;
+      }
+
+      return segments.join('');
+    }
+
+    async function buildModifiedPdfBytes(pdfItem) {
+      const { PDFDocument, PDFName, PDFRawStream } = PDFLib;
+      const pdfDoc = await PDFDocument.load(pdfItem.originalBytes);
+      const pages = pdfDoc.getPages();
+      const lastPage = pages[pages.length - 1];
+
+      const contentsRef = lastPage.node.get(PDFName.of('Contents'));
+      const rawStream = pdfDoc.context.lookup(contentsRef);
+
+      let streamText = '';
+      let isFlate = false;
+      if (rawStream && rawStream.contents) {
+        const filter = rawStream.dict.get(PDFName.of('Filter'));
+        if (filter && filter.toString().includes('FlateDecode')) {
+          isFlate = true;
+          const inflated = pako.inflate(rawStream.contents);
+          streamText = new TextDecoder('latin1').decode(inflated);
+        } else {
+          streamText = new TextDecoder('latin1').decode(rawStream.contents);
+        }
+      }
+
+      const alertBox = document.getElementById('pdfEditorAlert');
+      if (alertBox) alertBox.classList.add('hidden');
+
+      // Deteksi posisi header tabel Ekstrakurikuler & bagian Ketidakhadiran secara fleksibel (mendukung Tj maupun TJ)
+      const ekskulMatch = streamText.match(/\(Ekstrakurikuler\)[\s\S]{0,120}?ET\s*Q/);
+      const hadirAnchor = '(Ketidakhadiran)';
+      const hadirIdx = streamText.indexOf(hadirAnchor);
+
+      if (!ekskulMatch || hadirIdx === -1) {
+        throw new Error('Struktur tabel Ekstrakurikuler standar E-Rapor tidak ditemukan pada halaman terakhir PDF ini.');
+      }
+
+      const ekskulStartIdx = ekskulMatch.index;
+      const beforeHeader = streamText.slice(Math.max(0, ekskulStartIdx - 450), ekskulStartIdx + ekskulMatch[0].length);
+      const headerRectMatch = beforeHeader.match(
+        /56\.69\s+(\d+(?:\.\d+)?)\s+22\.68\s+(-?\d+(?:\.\d+)?)\s+re\s+B/
+      );
+      const headerTopY = headerRectMatch ? parseFloat(headerRectMatch[1]) : 453.54;
+      const headerHeight = headerRectMatch ? Math.abs(parseFloat(headerRectMatch[2])) : 19.84;
+      const tableBodyTopY = headerTopY - headerHeight;
+
+      // Potong sebelum kotak header tabel Ekstrakurikuler (sebelum 56.69 <headerTopY> 22.68) agar ke-3 sel header digambar ulang presisi & lengkap
+      const headerBoxMarker = `56.69 ${headerTopY.toFixed(2)} 22.68`;
+      let tableCutStartIdx = streamText.lastIndexOf(headerBoxMarker, ekskulStartIdx);
+      if (tableCutStartIdx !== -1) {
+        const prevSaveIdx = streamText.lastIndexOf('0.973 0.973 1.000 rg', tableCutStartIdx);
+        if (prevSaveIdx !== -1 && tableCutStartIdx - prevSaveIdx < 120) {
+          tableCutStartIdx = prevSaveIdx;
+        }
+      } else {
+        // Fallback jika marker kotak header tidak cocok persis: potong setelah blok Keterangan/Ekstrakurikuler
+        const ketAfterEkskul = streamText.slice(ekskulStartIdx, Math.min(streamText.length, ekskulStartIdx + 600));
+        const ketEndMatch = ketAfterEkskul.match(/\(Keterangan\)[\s\S]{0,120}?ET\s*Q/);
+        tableCutStartIdx = ketEndMatch
+          ? ekskulStartIdx + ketEndMatch.index + ketEndMatch[0].length
+          : ekskulStartIdx + ekskulMatch[0].length;
+      }
+
+      const hadirBlockStartSearch = streamText.lastIndexOf('0.973 0.973 1.000 rg', hadirIdx);
+      const hadirStartIdx = hadirBlockStartSearch !== -1 ? hadirBlockStartSearch : hadirIdx;
+
+      const hadirRectMatch = streamText
+        .slice(hadirStartIdx, hadirIdx + 80)
+        .match(/56\.69\s+(\d+(?:\.\d+)?)\s+150\.24/);
+      const oldHadirTopY = hadirRectMatch ? parseFloat(hadirRectMatch[1]) : 392.60;
+      const gapBeforeHadir = 11.34;
+      const oldTableBodyHeight = tableBodyTopY - (oldHadirTopY + gapBeforeHadir);
+
+      const activeRows = pdfItem.ekskulList
+        .map(r => ({
+          name: String(r.name || '').trim(),
+          desc: String(r.desc || '').trim()
+        }))
+        .filter(r => r.name !== '' || r.desc !== '');
+
+      const rowsToDraw =
+        activeRows.length > 0
+          ? activeRows
+          : [{ name: '-', desc: '-' }];
+
+      // Reset penuh state teks & warna dan gambar ulang Header Tabel (No | Ekstrakurikuler | Keterangan) secara lengkap
+      const newTableOps = [
+        'q',
+        '0 G',
+        '0 g',
+        '0.5 w',
+        'BT /F2 9.50 Tf 0 Tw 0 Tc 100 Tz 0 Ts ET'
+      ];
+
+      // Sel Header 1: No (x: 56.69, w: 22.68)
+      newTableOps.push(`0.957 0.965 0.996 rg 0 G 56.69 ${headerTopY.toFixed(2)} 22.68 -${headerHeight.toFixed(2)} re B`);
+      const headerTextY = headerTopY - headerHeight / 2 - 3.2;
+      newTableOps.push(`q 0 g BT /F2 9.50 Tf 61.80 ${headerTextY.toFixed(2)} Td (No) Tj ET Q`);
+
+      // Sel Header 2: Ekstrakurikuler (x: 79.37, w: 141.73)
+      newTableOps.push(`0.957 0.965 0.996 rg 0 G 79.37 ${headerTopY.toFixed(2)} 141.73 -${headerHeight.toFixed(2)} re B`);
+      newTableOps.push(`q 0 g BT /F2 9.50 Tf 114.50 ${headerTextY.toFixed(2)} Td (Ekstrakurikuler) Tj ET Q`);
+
+      // Sel Header 3: Keterangan (x: 221.10, w: 317.48)
+      newTableOps.push(`0.957 0.965 0.996 rg 0 G 221.10 ${headerTopY.toFixed(2)} 317.48 -${headerHeight.toFixed(2)} re B`);
+      newTableOps.push(`q 0 g BT /F2 9.50 Tf 353.50 ${headerTextY.toFixed(2)} Td (Keterangan) Tj ET Q`);
+
+      let currentY = tableBodyTopY;
+      newTableOps.push('BT /F1 9.00 Tf 0 Tw 0 Tc 100 Tz 0 Ts ET');
+
+      rowsToDraw.forEach((row, idx) => {
+        const noText = activeRows.length > 0 ? String(idx + 1) : '-';
+        const nameLines = wrapTextLines(row.name || '-', 25);
+        const descLines = wrapTextLines(row.desc || '-', 62);
+        const maxLines = Math.max(nameLines.length, descLines.length, 1);
+
+        const rowHeight = maxLines <= 2 ? 29.76 : 10 + maxLines * 10.5;
+
+        // Gambar 3 kolom isi tabel (No, Ekstrakurikuler, Keterangan) dengan fill putih dan garis batas hitam
+        newTableOps.push(`1 1 1 rg 0 G 56.69 ${currentY.toFixed(2)} 22.68 -${rowHeight.toFixed(2)} re B`);
+        newTableOps.push(`1 1 1 rg 0 G 79.37 ${currentY.toFixed(2)} 141.73 -${rowHeight.toFixed(2)} re B`);
+        newTableOps.push(`1 1 1 rg 0 G 221.10 ${currentY.toFixed(2)} 317.48 -${rowHeight.toFixed(2)} re B`);
+
+        // Kolom 1: Nomor urut
+        const noY = currentY - rowHeight / 2 - 2.7;
+        newTableOps.push(
+          `q 0 g BT /F1 9.00 Tf 65.46 ${noY.toFixed(2)} Td (${escapePdfLiteralString(noText)}) Tj ET Q`
+        );
+
+        // Kolom 2: Nama Ekstrakurikuler
+        const nameBlockHeight = nameLines.length * 10;
+        let nameStartY = currentY - (rowHeight - nameBlockHeight) / 2 - 7.5;
+        nameLines.forEach((nLine, lIdx) => {
+          const ly = nameStartY - lIdx * 10;
+          newTableOps.push(
+            `q 0 g BT /F1 9.00 Tf 82.21 ${ly.toFixed(2)} Td (${escapePdfLiteralString(nLine)}) Tj ET Q`
+          );
+        });
+
+        // Kolom 3: Keterangan / Deskripsi Capaian
+        const descBlockHeight = descLines.length * 10;
+        let descStartY = currentY - (rowHeight - descBlockHeight) / 2 - 7.5;
+        descLines.forEach((dLine, lIdx) => {
+          const ly = descStartY - lIdx * 10;
+          newTableOps.push(
+            `q 0 g BT /F1 9.00 Tf 223.94 ${ly.toFixed(2)} Td (${escapePdfLiteralString(dLine)}) Tj ET Q`
+          );
+        });
+
+        currentY -= rowHeight;
+      });
+
+      newTableOps.push('Q');
+
+      const newTableBodyHeight = tableBodyTopY - currentY;
+      const deltaY = newTableBodyHeight - oldTableBodyHeight;
+
+      const newLowestSignatureY = 111.8 - deltaY;
+      if (newLowestSignatureY < 48 && alertBox) {
+        alertBox.className = 'text-xs rounded-xl px-4 py-3 border bg-amber-500/10 border-amber-500/30 text-amber-200';
+        alertBox.textContent =
+          'Perhatian: Jumlah baris ekstrakurikuler cukup banyak sehingga blok tanda tangan mendekati garis footer bawah halaman. Disarankan maksimal 4 baris ekstrakurikuler agar proporsional.';
+        alertBox.classList.remove('hidden');
+      }
+
+      const prefixStream = streamText.slice(0, tableCutStartIdx);
+      const suffixStreamRaw = streamText.slice(hadirStartIdx);
+
+      const shiftedSuffixStream = shiftPdfOpsGlobal(
+        suffixStreamRaw,
+        oldHadirTopY + 5,
+        deltaY
+      );
+
+      const finalStreamText = `${prefixStream}\n${newTableOps.join('\n')}\n${shiftedSuffixStream}`;
+
+      const latin1Bytes = new Uint8Array(finalStreamText.length);
+      for (let i = 0; i < finalStreamText.length; i++) {
+        latin1Bytes[i] = finalStreamText.charCodeAt(i) & 0xff;
+      }
+
+      const encodedBytes = isFlate ? pako.deflate(latin1Bytes) : latin1Bytes;
+      const newStream = PDFRawStream.of(rawStream.dict, encodedBytes);
+      pdfDoc.context.assign(contentsRef, newStream);
+
+      const pdfBytes = await pdfDoc.save();
+      return { pdfBytes, deltaY };
+    }
+
+    async function downloadEditedPdfByIdx(idx) {
+      const item = loadedPdfFiles[idx];
+      if (!item) return;
+      try {
+        const { pdfBytes } = await buildModifiedPdfBytes(item);
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const cleanName = item.originalName.replace(/\.pdf$/i, '');
+        triggerBlobDownload(blob, `${cleanName}_Ekskul_Updated.pdf`);
+      } catch (err) {
+        alert(`Gagal membuat PDF: ${err.message}`);
+      }
+    }
+
+    function downloadCurrentEditedPdf() {
+      if (currentPdfIdx === null) return;
+      downloadEditedPdfByIdx(currentPdfIdx);
+    }
+
+    async function downloadAllPdfZip() {
+      if (loadedPdfFiles.length === 0) return;
+      const zip = new JSZip();
+      for (const item of loadedPdfFiles) {
+        const { pdfBytes } = await buildModifiedPdfBytes(item);
+        const cleanName = item.originalName.replace(/\.pdf$/i, '');
+        zip.file(`${cleanName}_Ekskul_Updated.pdf`, pdfBytes);
+      }
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      triggerBlobDownload(zipBlob, 'Rapor_PDF_Ekstrakurikuler_Updated.zip');
     }
 
     function escapeHtml(str) {
