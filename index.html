@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Konverter Olah Nilai &amp; Leger Rapor Kurmer — SMAN 1 Wongsorejo</title>
+  <title>Konverter Olah Nilai, Leger &amp; Eligibel Kurmer — SMAN 1 Wongsorejo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -142,6 +142,17 @@
       transform: translateY(-1px);
     }
 
+    .btn-amber {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      box-shadow: 0 6px 20px -4px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+    }
+
+    .btn-amber:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
     .mode-tab {
       transition: all 0.2s ease;
     }
@@ -158,6 +169,13 @@
       border-color: rgba(129, 140, 248, 0.48);
       color: #ffffff;
       box-shadow: 0 4px 16px -4px rgba(99, 102, 241, 0.35);
+    }
+
+    .mode-tab-active-eligibel {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(16, 185, 129, 0.22) 100%);
+      border-color: rgba(251, 191, 36, 0.48);
+      color: #ffffff;
+      box-shadow: 0 4px 16px -4px rgba(245, 158, 11, 0.3);
     }
 
     ::-webkit-scrollbar {
@@ -217,18 +235,18 @@
       <div class="inline-flex items-center gap-2 text-xs font-medium text-sky-400 mb-2.5">
         <span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20 font-mono-code">E-RAPOR KURMER</span>
         <span class="text-slate-600">•</span>
-        <span class="text-slate-400">Reverse-to-Forward &amp; Leger Ranking Engine</span>
+        <span class="text-slate-400">Reverse-to-Forward, Leger &amp; Eligibel Engine</span>
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-        Olah Nilai Rapor &amp; <span class="bg-gradient-to-r from-sky-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">Peringkat Leger Kurmer</span>
+        Olah Nilai Rapor, <span class="bg-gradient-to-r from-sky-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">Peringkat Leger &amp; Eligibel</span>
       </h1>
       <p class="mt-3 text-sm sm:text-[15px] text-slate-400 leading-relaxed">
-        Kelola pengolahan nilai rapor dengan <strong>Logika Terbalik</strong> untuk guru mata pelajaran, serta hitung otomatis <strong>Jumlah Nilai &amp; Peringkat Siswa</strong> pada leger E-Rapor untuk wali kelas.
+        Kelola pengolahan nilai rapor <strong>Logika Terbalik</strong> untuk guru mapel, hitung otomatis <strong>Jumlah Nilai &amp; Peringkat Leger</strong> untuk wali kelas, serta susun <strong>Peringkat Eligibel per Mata Pelajaran</strong>.
       </p>
     </header>
 
-    <!-- Mode Switcher Tabs -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7">
+    <!-- Mode Switcher Tabs (3 Menu Utama) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-7">
       <button
         id="tabBtnRapor"
         type="button"
@@ -241,12 +259,12 @@
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-white">1. Konverter Olah Nilai Rapor</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-sm font-bold text-white">1. Konverter Olah Nilai</span>
             <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">Guru Mapel</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">
-            Unduh template logika terbalik (isi kolom W) &amp; konversi kembali ke format hitung maju standar E-Rapor.
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            Unduh template logika terbalik (isi kolom W) &amp; konversi kembali ke format hitung maju E-Rapor.
           </p>
         </div>
       </button>
@@ -263,12 +281,34 @@
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-white">2. Hitung Jumlah &amp; Peringkat Leger</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-sm font-bold text-white">2. Peringkat Leger</span>
             <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Wali Kelas</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">
-            Unggah file leger E-Rapor mentah (<code class="text-indigo-300">f_leger_*.xlsx</code>) untuk otomatis menambahkan kolom Jumlah Nilai &amp; Peringkat.
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            Unggah leger E-Rapor untuk menambah kolom Jumlah Nilai &amp; Peringkat total semua mapel.
+          </p>
+        </div>
+      </button>
+
+      <button
+        id="tabBtnEligibel"
+        type="button"
+        onclick="switchAppMode('eligibel')"
+        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3.5"
+      >
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-sm font-bold text-white">3. Eligibel</span>
+            <span class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">Per Mapel</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            Unggah leger E-Rapor &amp; unduh leger peringkat siswa berdasarkan besaran nilai tiap mata pelajaran.
           </p>
         </div>
       </button>
@@ -703,33 +743,193 @@
       </section>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- PANEL MODE 3: ELIGIBEL (PERINGKAT NILAI TIAP MATA PELAJARAN)          -->
+    <!-- ===================================================================== -->
+    <div id="eligibelModeContainer" class="hidden">
+      <!-- Panduan Singkat Eligibel -->
+      <section class="panel-card rounded-2xl p-5 sm:p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Pemeringkatan Eligibel per Mata Pelajaran</h2>
+          </div>
+          <span class="text-[11px] text-slate-400">1 Sheet per Mapel • Otomatis Terurut Nilai Tertinggi → Terendah</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">STEP 1</span>
+              <span class="text-xs font-bold text-white">Unggah Leger Kelas</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Unggah file leger E-Rapor (<code class="font-mono-code text-amber-300">f_leger_*.xlsx</code>). Sistem otomatis membaca seluruh mata pelajaran unik beserta keterangan kepanjangannya.
+            </p>
+          </div>
+
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25">STEP 2</span>
+              <span class="text-xs font-bold text-white">Pemeringkatan per Mapel</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Setiap mata pelajaran dibuatkan <strong class="text-slate-200">sheet tersendiri</strong> dengan daftar siswa terurut dari nilai tertinggi ke terendah serta rumus <code class="font-mono-code text-sky-300">=RANK</code> aktif.
+            </p>
+          </div>
+
+          <div class="guide-step rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">STEP 3</span>
+              <span class="text-xs font-bold text-white">Download Leger Eligibel</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Unduh file Excel hasil olahan (<code class="font-mono-code text-emerald-300">Eligibel per Mapel.xlsx</code>) lengkap dengan rekap ringkasan nilai tertinggi, terendah, &amp; rata-rata tiap mapel.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Upload Eligibel Section -->
+      <section class="panel-card rounded-2xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-500/15 text-amber-300 font-mono-code text-xs font-bold border border-amber-500/30">EL</span>
+              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Unggah File Leger untuk Pemeringkatan per Mapel (.xlsx)</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
+              Unggah satu atau beberapa file leger kelas sekaligus untuk menghasilkan daftar peringkat per mata pelajaran.
+            </p>
+          </div>
+
+          <button
+            id="btnDownloadAllEligibel"
+            type="button"
+            onclick="downloadAllEligibelZip()"
+            class="hidden btn-emerald text-white text-xs font-bold px-4 py-2.5 rounded-xl items-center gap-2 cursor-pointer self-start sm:self-center"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Unduh Semua Eligibel (.ZIP)</span>
+          </button>
+        </div>
+
+        <!-- Eligibel Dropzone -->
+        <div
+          id="eligibelDropzone"
+          onclick="document.getElementById('eligibelFileInput').click()"
+          class="dropzone-shell rounded-2xl py-10 px-6 text-center cursor-pointer group"
+        >
+          <input id="eligibelFileInput" type="file" accept=".xlsx" multiple class="hidden" />
+          <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700/80 group-hover:border-amber-400/50 group-hover:bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-3.5 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-white group-hover:text-amber-200 transition">
+            Pilih file Leger Excel (.xlsx) atau seret &amp; lepas ke area ini
+          </p>
+          <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
+            Menghasilkan workbook baru berisi sheet peringkat terurut untuk setiap mata pelajaran dalam leger tersebut.
+          </p>
+        </div>
+
+        <!-- Converted Eligibel Files List -->
+        <div id="eligibelResultsContainer" class="mt-6 space-y-3 hidden"></div>
+      </section>
+
+      <!-- Eligibel Preview Section -->
+      <section id="eligibelPreviewSection" class="hidden panel-card rounded-2xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-800/80">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <h3 id="eligibelPreviewTitle" class="text-base font-bold text-white tracking-tight">Pratinjau Eligibel per Mapel</h3>
+            </div>
+            <p id="eligibelPreviewSubtitle" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <!-- Quick Search Input -->
+            <div class="relative">
+              <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+              <input
+                id="eligibelSearchInput"
+                type="text"
+                placeholder="Cari nama siswa..."
+                oninput="filterEligibelPreviewRows()"
+                class="w-full sm:w-48 pl-8 pr-3 py-1.5 rounded-lg text-xs bg-slate-950/90 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Subject Selector Tabs -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/80 p-1.5 rounded-xl border border-slate-800/80 mb-4" id="eligibelSubjectTabs"></div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800/90">
+          <table class="min-w-full text-xs text-left">
+            <thead class="bg-slate-950/95 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+              <tr>
+                <th class="px-3.5 py-3 text-center font-semibold text-amber-300">Peringkat</th>
+                <th class="px-3.5 py-3 font-semibold">No Absen</th>
+                <th class="px-3.5 py-3 font-semibold">NISN / NIS</th>
+                <th class="px-3.5 py-3 font-semibold">Nama Peserta Didik</th>
+                <th class="px-3.5 py-3 font-semibold">Mata Pelajaran</th>
+                <th class="px-3.5 py-3 text-center font-semibold text-emerald-400">Nilai Mapel</th>
+              </tr>
+            </thead>
+            <tbody id="eligibelPreviewTableBody" class="divide-y divide-slate-800/60 bg-slate-900/30"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
     <!-- Minimal Footer -->
     <footer class="pt-4 pb-8 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div>SMAN 1 Wongsorejo • Pengolahan Nilai Rapor &amp; Leger Kurikulum Merdeka</div>
+      <div>SMAN 1 Wongsorejo • Pengolahan Nilai Rapor, Leger &amp; Eligibel Kurikulum Merdeka</div>
       <div class="font-mono-code text-[11px] text-slate-400">POWERED BY VERY88</div>
     </footer>
   </div>
 
   <script>
     // =========================================================================
-    // 0. NAVIGASI TAB MODE (KONVERTER RAPOR VS PENGOLAH LEGER)
+    // 0. NAVIGASI TAB MODE (KONVERTER RAPOR VS LEGER VS ELIGIBEL)
     // =========================================================================
     function switchAppMode(mode) {
       const raporContainer = document.getElementById('raporModeContainer');
       const legerContainer = document.getElementById('legerModeContainer');
+      const eligibelContainer = document.getElementById('eligibelModeContainer');
+
       const tabRapor = document.getElementById('tabBtnRapor');
       const tabLeger = document.getElementById('tabBtnLeger');
+      const tabEligibel = document.getElementById('tabBtnEligibel');
+
+      raporContainer.classList.add('hidden');
+      legerContainer.classList.add('hidden');
+      eligibelContainer.classList.add('hidden');
+
+      tabRapor.classList.remove('mode-tab-active-rapor');
+      tabLeger.classList.remove('mode-tab-active-leger');
+      tabEligibel.classList.remove('mode-tab-active-eligibel');
 
       if (mode === 'rapor') {
         raporContainer.classList.remove('hidden');
-        legerContainer.classList.add('hidden');
         tabRapor.classList.add('mode-tab-active-rapor');
-        tabLeger.classList.remove('mode-tab-active-leger');
-      } else {
-        raporContainer.classList.add('hidden');
+      } else if (mode === 'leger') {
         legerContainer.classList.remove('hidden');
         tabLeger.classList.add('mode-tab-active-leger');
-        tabRapor.classList.remove('mode-tab-active-rapor');
+      } else if (mode === 'eligibel') {
+        eligibelContainer.classList.remove('hidden');
+        tabEligibel.classList.add('mode-tab-active-eligibel');
       }
     }
 
@@ -1306,7 +1506,6 @@
         throw new Error(`File "${file.name}" tidak memiliki worksheet yang valid.`);
       }
 
-      // 1. Deteksi posisi kolom 'Ketidakhadiran' pada baris ke-4 (mulai kolom E = 5)
       let ketidakhadiranCol = null;
       const maxCol = Math.max(ws.columnCount || 35, 35);
       for (let c = 5; c <= maxCol; c++) {
@@ -1321,8 +1520,6 @@
         throw new Error(`Kolom "Ketidakhadiran" tidak ditemukan pada baris 4 file "${file.name}". Pastikan file merupakan format leger E-Rapor.`);
       }
 
-      // 2. Kumpulkan kolom mapel unik (abaikan duplikat kedua untuk IPA dan IPS)
-      //    Sekaligus catat posisi kolom pertama IPA, IPS, AGAMA (PAIDBP/PAB/PA), dan PKN (PP/PKN)
       const seenIpaIps = new Set();
       const selectedSubjectCols = [];
       const selectedSubjectNames = [];
@@ -1339,7 +1536,7 @@
 
         if (codeUpper === 'IPA' || codeUpper === 'IPS') {
           if (seenIpaIps.has(codeUpper)) {
-            continue; // Abaikan duplikat/kolom kosong IPA atau IPS kedua
+            continue;
           }
           seenIpaIps.add(codeUpper);
         }
@@ -1370,7 +1567,6 @@
       const hasIpaIps = Boolean(ipaCol || ipsCol);
       const hasAgamaPkn = Boolean(agamaCol || pknCol);
 
-      // 3. Deteksi baris siswa (mulai baris 8 hingga kolom NO / NAMA kosong)
       let lastStudentRow = 7;
       for (let r = 8; r <= ws.rowCount; r++) {
         const noVal = extractRawValue(ws.getCell(r, 1));
@@ -1388,7 +1584,6 @@
 
       const kelasLabelRaw = String(extractRawValue(ws.getCell('C3')) || '').replace(/^:\s*/, '').trim();
 
-      // 4. Catat & lepas merged cells mulai kolom ketidakhadiranCol ke kanan, lalu geser +2 kolom
       const existingMerges = (ws.model && Array.isArray(ws.model.merges)) ? [...ws.model.merges] : [];
       const shiftsToRestore = [];
 
@@ -1417,7 +1612,6 @@
         if (w) oldWidths[c] = w;
       }
 
-      // Sisipkan 2 kolom kosong tepat sebelum Ketidakhadiran
       ws.spliceColumns(ketidakhadiranCol, 0, [], []);
 
       for (const m of shiftsToRestore) {
@@ -1428,7 +1622,6 @@
         ws.getColumn(Number(oldC) + 2).width = w;
       }
 
-      // 5. Bentuk header JUMLAH NILAI & PERINGKAT pada baris 4..7
       const sumColIdx = ketidakhadiranCol;
       const rankColIdx = ketidakhadiranCol + 1;
       const sumColLetter = colNumToLetter(sumColIdx);
@@ -1457,7 +1650,6 @@
         selectedSubjectCols[selectedSubjectCols.length - 1].colIdx - selectedSubjectCols[0].colIdx + 1 ===
         selectedSubjectCols.length;
 
-      // Helper pembuat ekspresi rentang & sel untuk tie-breaker di Excel (SUMPRODUCT)
       function buildTieRangeExpr(colA, colB, rStart, rEnd) {
         if (colA && colB) {
           return `($${colA.colLetter}$${rStart}:$${colA.colLetter}$${rEnd}+$${colB.colLetter}$${rStart}:$${colB.colLetter}$${rEnd})`;
@@ -1474,7 +1666,6 @@
         return `${single.colLetter}${rowNum}`;
       }
 
-      // 6. Isi rumus Excel & hitung pratinjau peringkat dengan tie-breaker bertingkat
       const rawPreviewRows = [];
 
       for (let r = 8; r <= lastStudentRow; r++) {
@@ -1489,7 +1680,6 @@
           ? `SUM(${firstSubjLetter}${r}:${lastSubjLetter}${r})`
           : `SUM(${selectedSubjectCols.map(s => `${s.colLetter}${r}`).join(',')})`;
 
-        // Bangun rumus PERINGKAT bertingkat menggunakan SUMPRODUCT standar Excel
         const sumRange = `$${sumColLetter}$8:$${sumColLetter}$${lastStudentRow}`;
         const sumSelf = `${sumColLetter}${r}`;
         let rankParts = [`1`, `SUMPRODUCT(--(${sumRange}>${sumSelf}))`];
@@ -1525,7 +1715,6 @@
         ws.getCell(r, sumColIdx).value = { formula: sumFormula };
         ws.getCell(r, rankColIdx).value = { formula: rankFormula };
 
-        // Hitung nilai numerik untuk pratinjau tabel web
         let totalScore = 0;
         let validSubjCount = 0;
         for (const s of selectedSubjectCols) {
@@ -1556,7 +1745,6 @@
         });
       }
 
-      // Hitung peringkat dengan aturan tie-breaker yang sama persis untuk pratinjau web
       rawPreviewRows.forEach(row => {
         let higherCount = 0;
         for (const other of rawPreviewRows) {
@@ -1811,10 +1999,10 @@
             <tr class="hover:bg-slate-800/40 transition-colors">
               <td class="px-3.5 py-2.5 font-mono-code text-[11px] text-slate-400">${r.noAbsen}</td>
               <td class="px-3.5 py-2.5 font-medium text-slate-100 whitespace-nowrap">${escapeHtml(r.name)}</td>
-              <td class="px-3 py-2.5 text-center font-mono-code text-xs text-amber-300">${ipaIpsDisplay}</td>
-              <td class="px-3 py-2.5 text-center font-mono-code text-xs text-sky-300">${agamaPknDisplay}</td>
-              <td class="px-3 py-2.5 text-center font-mono-code text-xs text-slate-300">${r.avg}</td>
-              <td class="px-3 py-2.5 text-center">
+              <td class="px-3.5 py-2.5 text-center font-mono-code text-xs text-amber-300">${ipaIpsDisplay}</td>
+              <td class="px-3.5 py-2.5 text-center font-mono-code text-xs text-sky-300">${agamaPknDisplay}</td>
+              <td class="px-3.5 py-2.5 text-center font-mono-code text-xs text-slate-300">${r.avg}</td>
+              <td class="px-3.5 py-2.5 text-center">
                 <span class="inline-flex items-center justify-center min-w-[3rem] px-2 py-0.5 rounded-md font-mono-code text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
                   ${r.total}
                 </span>
@@ -1822,6 +2010,581 @@
               <td class="px-3.5 py-2.5 text-center">
                 <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-md font-mono-code text-xs font-extrabold border ${rankBadgeClass}">
                   ${isTop3 ? '★ ' : ''}${r.rank}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 6. LOGIKA ELIGIBEL (PERINGKAT NILAI TIAP MATA PELAJARAN)
+    // =========================================================================
+    const convertedEligibelFiles = [];
+    let currentEligibelState = { fileIdx: null, subjectIdx: 0 };
+
+    function sanitizeSheetTitle(title, usedNames) {
+      let clean = String(title || 'Mapel')
+        .replace(/[\\\/\?\*\[\]:]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!clean) clean = 'Mapel';
+      clean = clean.slice(0, 28);
+      let candidate = clean;
+      let counter = 2;
+      while (usedNames.has(candidate.toLowerCase())) {
+        const suffix = ` (${counter})`;
+        candidate = clean.slice(0, 31 - suffix.length) + suffix;
+        counter++;
+      }
+      usedNames.add(candidate.toLowerCase());
+      return candidate;
+    }
+
+    function parseSubjectDescriptions(ws, startRow) {
+      // Membaca daftar "KODE : Nama Mata Pelajaran" di bagian bawah leger (mulai baris setelah siswa)
+      const descMap = {};
+      for (let r = startRow; r <= ws.rowCount; r++) {
+        for (let c = 1; c <= 5; c++) {
+          const raw = String(extractRawValue(ws.getCell(r, c)) || '').trim();
+          if (raw.includes(':')) {
+            const parts = raw.split(':');
+            const code = parts[0].trim().toUpperCase();
+            const fullName = parts.slice(1).join(':').trim();
+            if (code && fullName && code !== 'KETERANGAN MAPEL') {
+              if (!descMap[code]) descMap[code] = [];
+              descMap[code].push(fullName);
+            }
+          }
+        }
+      }
+      return descMap;
+    }
+
+    async function processEligibelFile(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const srcWb = new ExcelJS.Workbook();
+      await srcWb.xlsx.load(arrayBuffer);
+
+      const srcWs = srcWb.worksheets[0];
+      if (!srcWs) {
+        throw new Error(`File "${file.name}" tidak memiliki worksheet yang valid.`);
+      }
+
+      // 1. Deteksi posisi kolom 'Ketidakhadiran'
+      let ketidakhadiranCol = null;
+      const maxCol = Math.max(srcWs.columnCount || 35, 35);
+      for (let c = 5; c <= maxCol; c++) {
+        const val = String(extractRawValue(srcWs.getCell(4, c)) || '').trim().toLowerCase();
+        if (val === 'ketidakhadiran') {
+          ketidakhadiranCol = c;
+          break;
+        }
+      }
+
+      if (!ketidakhadiranCol) {
+        throw new Error(`Kolom "Ketidakhadiran" tidak ditemukan pada baris 4 file "${file.name}". Pastikan file merupakan format leger E-Rapor.`);
+      }
+
+      // 2. Deteksi baris siswa (mulai baris 8)
+      let lastStudentRow = 7;
+      for (let r = 8; r <= srcWs.rowCount; r++) {
+        const noVal = extractRawValue(srcWs.getCell(r, 1));
+        const namaVal = extractRawValue(srcWs.getCell(r, 2));
+        if (noVal !== null && String(noVal).trim() !== '' && namaVal !== null && String(namaVal).trim() !== '') {
+          lastStudentRow = r;
+        } else {
+          break;
+        }
+      }
+
+      if (lastStudentRow < 8) {
+        throw new Error(`Data siswa tidak ditemukan mulai baris ke-8 pada file "${file.name}".`);
+      }
+
+      const judulLeger = String(extractRawValue(srcWs.getCell('A1')) || 'LEGER ELIGIBEL PER MATA PELAJARAN').trim();
+      const sekolahLabel = String(extractRawValue(srcWs.getCell('C2')) || ': SMAN 1 WONGSOREJO').replace(/^:\s*/, '').trim();
+      const kelasLabel = String(extractRawValue(srcWs.getCell('C3')) || '').replace(/^:\s*/, '').trim();
+
+      // 3. Kumpulkan mapel unik + nama panjang mapel dari bagian Keterangan Mapel
+      const descMap = parseSubjectDescriptions(srcWs, lastStudentRow + 1);
+      const codeOccurrence = {};
+      const seenIpaIps = new Set();
+      const subjects = [];
+
+      for (let c = 5; c < ketidakhadiranCol; c++) {
+        const codeRaw = String(extractRawValue(srcWs.getCell(5, c)) || '').trim();
+        const codeUpper = codeRaw.toUpperCase();
+        if (!codeRaw) continue;
+
+        if (codeUpper === 'IPA' || codeUpper === 'IPS') {
+          if (seenIpaIps.has(codeUpper)) continue;
+          seenIpaIps.add(codeUpper);
+        }
+
+        const occIdx = codeOccurrence[codeUpper] || 0;
+        codeOccurrence[codeUpper] = occIdx + 1;
+
+        const fullNameList = descMap[codeUpper] || [];
+        const fullName = fullNameList[occIdx] || fullNameList[0] || codeRaw;
+
+        subjects.push({
+          colIdx: c,
+          code: codeRaw,
+          fullName,
+          displayTitle: fullName !== codeRaw ? `${codeRaw} — ${fullName}` : codeRaw
+        });
+      }
+
+      if (subjects.length === 0) {
+        throw new Error(`Tidak ditemukan kolom mata pelajaran pada baris 5 di file "${file.name}".`);
+      }
+
+      // 4. Baca data siswa dasar
+      const baseStudents = [];
+      for (let r = 8; r <= lastStudentRow; r++) {
+        baseStudents.push({
+          rowIdx: r,
+          noAbsen: extractRawValue(srcWs.getCell(r, 1)),
+          name: String(extractRawValue(srcWs.getCell(r, 2)) || '').trim(),
+          nisn: String(extractRawValue(srcWs.getCell(r, 3)) || '-').trim(),
+          nis: String(extractRawValue(srcWs.getCell(r, 4)) || '-').trim()
+        });
+      }
+
+      // 5. Bangun Workbook Baru: Sheet 1 = Ringkasan Eligibel, lalu 1 Sheet per Mata Pelajaran
+      const outWb = new ExcelJS.Workbook();
+      const usedSheetNames = new Set();
+
+      const summarySheetName = sanitizeSheetTitle('Ringkasan per Mapel', usedSheetNames);
+      const wsSummary = outWb.addWorksheet(summarySheetName);
+
+      // Header Ringkasan
+      wsSummary.mergeCells('A1:G1');
+      wsSummary.getCell('A1').value = `REKAPITULASI ELIGIBEL PER MATA PELAJARAN — ${sekolahLabel}`;
+      wsSummary.getCell('A1').font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FF0F172A' } };
+      wsSummary.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+
+      wsSummary.mergeCells('A2:G2');
+      wsSummary.getCell('A2').value = `Kelas: ${kelasLabel || '-'} | Jumlah Siswa: ${baseStudents.length} | Total Mapel: ${subjects.length}`;
+      wsSummary.getCell('A2').font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF475569' } };
+
+      const sumHeaders = ['No', 'Kode', 'Mata Pelajaran', 'Nilai Tertinggi', 'Nilai Terendah', 'Rata-rata', 'Peraih Nilai Tertinggi'];
+      const headerRowSum = wsSummary.getRow(4);
+      sumHeaders.forEach((h, i) => {
+        const cell = headerRowSum.getCell(i + 1);
+        cell.value = h;
+        cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+        cell.alignment = { vertical: 'middle', horizontal: i === 2 || i === 6 ? 'left' : 'center' };
+        cell.border = {
+          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+      });
+      headerRowSum.height = 24;
+
+      const subjectsPreviewList = [];
+
+      subjects.forEach((subj, sIdx) => {
+        // Kumpulkan skor siswa untuk mapel ini
+        const entries = baseStudents.map(st => {
+          const rawScore = extractRawValue(srcWs.getCell(st.rowIdx, subj.colIdx));
+          const numScore = rawScore !== null && rawScore !== '' && !isNaN(Number(rawScore)) ? Number(rawScore) : null;
+          return {
+            ...st,
+            score: numScore,
+            rank: null
+          };
+        });
+
+        // Urutkan dari nilai tertinggi ke terendah (nilai kosong di paling bawah)
+        entries.sort((a, b) => {
+          if (a.score === null && b.score === null) return Number(a.noAbsen) - Number(b.noAbsen);
+          if (a.score === null) return 1;
+          if (b.score === null) return -1;
+          if (b.score !== a.score) return b.score - a.score;
+          return Number(a.noAbsen) - Number(b.noAbsen);
+        });
+
+        // Hitung peringkat kompetisi standar (1, 2, 2, 4...)
+        const validScores = entries.filter(e => e.score !== null).map(e => e.score);
+        entries.forEach(e => {
+          if (e.score !== null) {
+            e.rank = validScores.indexOf(e.score) + 1;
+          }
+        });
+
+        const maxScore = validScores.length > 0 ? Math.max(...validScores) : 0;
+        const minScore = validScores.length > 0 ? Math.min(...validScores) : 0;
+        const avgScore =
+          validScores.length > 0
+            ? (validScores.reduce((acc, v) => acc + v, 0) / validScores.length).toFixed(2)
+            : '-';
+        const topStudentsNames = entries
+          .filter(e => e.score === maxScore && e.score !== null)
+          .map(e => e.name)
+          .join(', ');
+
+        // Tulis baris pada sheet Ringkasan
+        const sumRow = wsSummary.getRow(5 + sIdx);
+        const sumRowVals = [
+          sIdx + 1,
+          subj.code,
+          subj.fullName,
+          validScores.length > 0 ? maxScore : '-',
+          validScores.length > 0 ? minScore : '-',
+          avgScore,
+          topStudentsNames || '-'
+        ];
+        sumRowVals.forEach((v, colI) => {
+          const cell = sumRow.getCell(colI + 1);
+          cell.value = v;
+          cell.font = { name: 'Calibri', size: 10, bold: colI === 1 || colI === 3 };
+          cell.alignment = {
+            vertical: 'middle',
+            horizontal: colI === 2 || colI === 6 ? 'left' : 'center'
+          };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+            bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+            left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+            right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+          };
+        });
+
+        // Buat Sheet Khusus untuk Mata Pelajaran ini
+        const tabLabel = subj.fullName !== subj.code ? `${subj.code} - ${subj.fullName}` : subj.code;
+        const sheetTitle = sanitizeSheetTitle(tabLabel, usedSheetNames);
+        const wsSubj = outWb.addWorksheet(sheetTitle);
+
+        wsSubj.mergeCells('A1:F1');
+        wsSubj.getCell('A1').value = `${judulLeger} — PERINGKAT ELIGIBEL MATA PELAJARAN`;
+        wsSubj.getCell('A1').font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF0F172A' } };
+
+        wsSubj.mergeCells('A2:F2');
+        wsSubj.getCell('A2').value = `Mata Pelajaran: ${subj.displayTitle} | Kelas: ${kelasLabel || '-'} | Sekolah: ${sekolahLabel}`;
+        wsSubj.getCell('A2').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1D4ED8' } };
+
+        const colsHeader = ['Peringkat', 'No Absen', 'NISN', 'NIS', 'Nama Peserta Didik', `Nilai (${subj.code})`];
+        const hRow = wsSubj.getRow(4);
+        colsHeader.forEach((hText, cI) => {
+          const cell = hRow.getCell(cI + 1);
+          cell.value = hText;
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          cell.alignment = { vertical: 'middle', horizontal: cI === 4 ? 'left' : 'center' };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            bottom: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            left: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            right: { style: 'thin', color: { argb: 'FF94A3B8' } }
+          };
+        });
+        hRow.height = 24;
+
+        const lastDataRowSubj = 4 + entries.length;
+        entries.forEach((st, idxRow) => {
+          const excelRowNum = 5 + idxRow;
+          const row = wsSubj.getRow(excelRowNum);
+          const isTop3 = st.rank !== null && st.rank <= 3;
+
+          const cellRank = row.getCell(1);
+          cellRank.value =
+            st.score !== null
+              ? { formula: `RANK(F${excelRowNum},$F$5:$F$${lastDataRowSubj},0)` }
+              : '-';
+
+          row.getCell(2).value = st.noAbsen;
+          row.getCell(3).value = st.nisn;
+          row.getCell(4).value = st.nis;
+          row.getCell(5).value = st.name;
+          row.getCell(6).value = st.score !== null ? st.score : '-';
+
+          for (let cI = 1; cI <= 6; cI++) {
+            const cell = row.getCell(cI);
+            cell.font = {
+              name: 'Calibri',
+              size: 10,
+              bold: isTop3 || cI === 1 || cI === 6,
+              color: { argb: isTop3 ? 'FF0F172A' : 'FF1E293B' }
+            };
+            if (isTop3) {
+              cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: st.rank === 1 ? 'FFFEF3C7' : 'FFF1F5F9' }
+              };
+            }
+            cell.alignment = {
+              vertical: 'middle',
+              horizontal: cI === 5 ? 'left' : 'center'
+            };
+            cell.border = {
+              top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+              bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+              left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+              right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+            };
+          }
+        });
+
+        wsSubj.getColumn(1).width = 12;
+        wsSubj.getColumn(2).width = 11;
+        wsSubj.getColumn(3).width = 15;
+        wsSubj.getColumn(4).width = 10;
+        wsSubj.getColumn(5).width = 34;
+        wsSubj.getColumn(6).width = 15;
+
+        subjectsPreviewList.push({
+          code: subj.code,
+          fullName: subj.fullName,
+          displayTitle: subj.displayTitle,
+          maxScore,
+          minScore,
+          avgScore,
+          rows: entries
+        });
+      });
+
+      wsSummary.getColumn(1).width = 6;
+      wsSummary.getColumn(2).width = 11;
+      wsSummary.getColumn(3).width = 38;
+      wsSummary.getColumn(4).width = 15;
+      wsSummary.getColumn(5).width = 15;
+      wsSummary.getColumn(6).width = 13;
+      wsSummary.getColumn(7).width = 38;
+
+      const outBuffer = await outWb.xlsx.writeBuffer();
+      const outBlob = new Blob([outBuffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+
+      const cleanBaseName = file.name.replace(/\.xlsx$/i, '');
+      const outputFilename = `${cleanBaseName} (Eligibel per Mapel).xlsx`;
+
+      return {
+        originalName: file.name,
+        outputFilename,
+        blob: outBlob,
+        kelasLabel: kelasLabel || cleanBaseName,
+        subjectCount: subjects.length,
+        studentCount: baseStudents.length,
+        subjects: subjectsPreviewList
+      };
+    }
+
+    // =========================================================================
+    // 7. INTERAKSI UI ELIGIBEL PER MAPEL
+    // =========================================================================
+    const eligibelDropzone = document.getElementById('eligibelDropzone');
+    const eligibelFileInput = document.getElementById('eligibelFileInput');
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      eligibelDropzone.addEventListener(evtName, e => {
+        e.preventDefault();
+        eligibelDropzone.classList.add('dropzone-active');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evtName => {
+      eligibelDropzone.addEventListener(evtName, e => {
+        e.preventDefault();
+        eligibelDropzone.classList.remove('dropzone-active');
+      });
+    });
+
+    eligibelDropzone.addEventListener('drop', e => {
+      const files = Array.from(e.dataTransfer.files || []).filter(f =>
+        f.name.toLowerCase().endsWith('.xlsx')
+      );
+      if (files.length) handleEligibelFiles(files);
+    });
+
+    eligibelFileInput.addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      if (files.length) handleEligibelFiles(files);
+      eligibelFileInput.value = '';
+    });
+
+    async function handleEligibelFiles(files) {
+      const container = document.getElementById('eligibelResultsContainer');
+      container.classList.remove('hidden');
+
+      for (const file of files) {
+        const loadingCard = document.createElement('div');
+        loadingCard.className = 'rounded-xl bg-slate-900/80 border border-slate-800 p-4 text-xs text-amber-300 flex items-center gap-3';
+        loadingCard.innerHTML = `<span class="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></span><span>Menyusun peringkat eligibel per mapel untuk <strong>${escapeHtml(file.name)}</strong>...</span>`;
+        container.prepend(loadingCard);
+
+        try {
+          const item = await processEligibelFile(file);
+          const idx = convertedEligibelFiles.push(item) - 1;
+          loadingCard.remove();
+          renderEligibelResultCard(item, idx);
+          if (idx === convertedEligibelFiles.length - 1) {
+            openEligibelPreview(idx, 0);
+          }
+        } catch (err) {
+          loadingCard.className = 'rounded-xl bg-rose-500/10 border border-rose-500/30 p-4 text-xs text-rose-200';
+          loadingCard.textContent = `Gagal memproses ${file.name}: ${err.message}`;
+        }
+      }
+
+      const btnAllEligibel = document.getElementById('btnDownloadAllEligibel');
+      if (convertedEligibelFiles.length > 1) {
+        btnAllEligibel.classList.remove('hidden');
+        btnAllEligibel.classList.add('inline-flex');
+      }
+    }
+
+    function renderEligibelResultCard(item, idx) {
+      const container = document.getElementById('eligibelResultsContainer');
+      const card = document.createElement('div');
+      card.className = 'rounded-xl bg-slate-900/75 border border-slate-800 hover:border-slate-700 transition p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5';
+      card.innerHTML = `
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-md">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              Eligibel per Mapel
+            </span>
+            <span class="text-sm font-bold text-white truncate">${escapeHtml(item.outputFilename)}</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>Kelas: <span class="font-mono-code text-amber-300 font-semibold">${escapeHtml(item.kelasLabel)}</span></span>
+            <span class="text-slate-700">•</span>
+            <span>Sheet Mapel: <span class="text-sky-300 font-semibold">${item.subjectCount} mata pelajaran</span></span>
+            <span class="text-slate-700">•</span>
+            <span>Siswa: <span class="text-emerald-300 font-semibold">${item.studentCount} siswa</span></span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="openEligibelPreview(${idx}, 0)"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition"
+          >
+            Pratinjau
+          </button>
+          <button
+            type="button"
+            onclick="downloadSingleEligibel(${idx})"
+            class="btn-amber px-4 py-2 rounded-lg text-xs font-bold text-slate-950 cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Download .xlsx</span>
+          </button>
+        </div>
+      `;
+      container.prepend(card);
+    }
+
+    function downloadSingleEligibel(idx) {
+      const item = convertedEligibelFiles[idx];
+      if (!item) return;
+      triggerBlobDownload(item.blob, item.outputFilename);
+    }
+
+    async function downloadAllEligibelZip() {
+      if (convertedEligibelFiles.length === 0) return;
+      const zip = new JSZip();
+      convertedEligibelFiles.forEach(item => {
+        zip.file(item.outputFilename, item.blob);
+      });
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      triggerBlobDownload(zipBlob, 'Leger_Eligibel_per_Mapel.zip');
+    }
+
+    function openEligibelPreview(fileIdx, subjectIdx) {
+      const item = convertedEligibelFiles[fileIdx];
+      if (!item || !item.subjects[subjectIdx]) return;
+
+      currentEligibelState = { fileIdx, subjectIdx };
+      const activeSubj = item.subjects[subjectIdx];
+
+      const section = document.getElementById('eligibelPreviewSection');
+      const title = document.getElementById('eligibelPreviewTitle');
+      const subtitle = document.getElementById('eligibelPreviewSubtitle');
+      const tabs = document.getElementById('eligibelSubjectTabs');
+      const searchInput = document.getElementById('eligibelSearchInput');
+
+      if (searchInput) searchInput.value = '';
+
+      section.classList.remove('hidden');
+      title.textContent = `Pratinjau Eligibel: ${activeSubj.displayTitle}`;
+      subtitle.textContent = `Kelas ${item.kelasLabel} • Tertinggi: ${activeSubj.maxScore} | Terendah: ${activeSubj.minScore} | Rata-rata Mapel: ${activeSubj.avgScore}`;
+
+      tabs.innerHTML = item.subjects
+        .map((s, sIdx) => {
+          const isActive = sIdx === subjectIdx;
+          const shortLabel = s.fullName !== s.code ? `${s.code} (${s.fullName})` : s.code;
+          return `<button type="button" onclick="openEligibelPreview(${fileIdx}, ${sIdx})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer transition ${
+            isActive
+              ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+          }">${escapeHtml(shortLabel)}</button>`;
+        })
+        .join('');
+
+      renderEligibelPreviewRows();
+    }
+
+    function filterEligibelPreviewRows() {
+      renderEligibelPreviewRows();
+    }
+
+    function renderEligibelPreviewRows() {
+      const { fileIdx, subjectIdx } = currentEligibelState;
+      if (fileIdx === null) return;
+      const item = convertedEligibelFiles[fileIdx];
+      if (!item || !item.subjects[subjectIdx]) return;
+
+      const activeSubj = item.subjects[subjectIdx];
+      const query = (document.getElementById('eligibelSearchInput')?.value || '').trim().toLowerCase();
+      let rows = [...activeSubj.rows];
+
+      if (query) {
+        rows = rows.filter(r => r.name.toLowerCase().includes(query));
+      }
+
+      const tbody = document.getElementById('eligibelPreviewTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada data siswa yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(r => {
+          const isTop3 = r.rank !== null && r.rank <= 3;
+          const rankBadgeClass =
+            r.rank === 1
+              ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+              : r.rank === 2
+              ? 'bg-slate-300/15 text-slate-200 border-slate-400/35'
+              : r.rank === 3
+              ? 'bg-orange-500/15 text-orange-300 border-orange-400/35'
+              : 'bg-slate-800/80 text-slate-300 border-slate-700';
+
+          return `
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="px-3.5 py-2.5 text-center">
+                <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-md font-mono-code text-xs font-extrabold border ${rankBadgeClass}">
+                  ${r.rank !== null ? (isTop3 ? '★ ' : '') + r.rank : '-'}
+                </span>
+              </td>
+              <td class="px-3.5 py-2.5 font-mono-code text-[11px] text-slate-400">${r.noAbsen}</td>
+              <td class="px-3.5 py-2.5 font-mono-code text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(r.nisn)} / ${escapeHtml(r.nis)}</td>
+              <td class="px-3.5 py-2.5 font-medium text-slate-100 whitespace-nowrap">${escapeHtml(r.name)}</td>
+              <td class="px-3.5 py-2.5 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(activeSubj.fullName)}</td>
+              <td class="px-3.5 py-2.5 text-center">
+                <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2 py-0.5 rounded-md font-mono-code text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                  ${r.score !== null ? r.score : '-'}
                 </span>
               </td>
             </tr>
