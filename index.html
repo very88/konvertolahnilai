@@ -547,7 +547,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- PANEL MODE 2: PENGOLAH LEGER (JUMLAH NILAI & PERINGKAT OTOMATIS)      -->
+    <!-- PANEL MODE 2: PENGOLAH LEGER (JUMLAH NILAI & PERINGKAT TIE-BREAKER)   -->
     <!-- ===================================================================== -->
     <div id="legerModeContainer" class="hidden">
       <!-- Panduan Singkat Leger -->
@@ -559,7 +559,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Cara Kerja Pengolah Leger E-Rapor</h2>
+            <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Aturan Perhitungan Jumlah &amp; Penentu Peringkat Leger</h2>
           </div>
           <span class="text-[11px] text-slate-400">Mendukung Leger Kelas X, XI, maupun XII secara dinamis</span>
         </div>
@@ -567,31 +567,31 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div class="guide-step rounded-xl p-3.5">
             <div class="flex items-center gap-2 mb-2">
-              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">OTOMATIS 1</span>
-              <span class="text-xs font-bold text-white">Deteksi Mapel &amp; Siswa</span>
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">ATURAN 1</span>
+              <span class="text-xs font-bold text-white">Filter Mapel &amp; Jumlah</span>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Membaca seluruh kolom mata pelajaran mulai dari kolom <code class="font-mono-code text-indigo-300">E</code> hingga sebelum <strong class="text-slate-200">Ketidakhadiran</strong>, serta menyesuaikan jumlah siswa di tiap kelas secara otomatis.
+              Menjumlahkan seluruh mapel mulai kolom <code class="font-mono-code text-indigo-300">E</code> hingga sebelum <strong class="text-slate-200">Ketidakhadiran</strong>. Jika terdapat kolom ganda <strong class="text-slate-200">IPA</strong> / <strong class="text-slate-200">IPS</strong>, hanya kolom pertama yang dihitung.
             </p>
           </div>
 
           <div class="guide-step rounded-xl p-3.5">
             <div class="flex items-center gap-2 mb-2">
-              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">OTOMATIS 2</span>
-              <span class="text-xs font-bold text-white">Filter Duplikat IPA / IPS</span>
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">ATURAN 2</span>
+              <span class="text-xs font-bold text-white">Penentu Nilai Kembar</span>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Jika pada leger terdapat kolom <strong class="text-slate-200">IPA</strong> atau <strong class="text-slate-200">IPS</strong> ganda/kosong (seperti pada leger Kelas X), sistem hanya menghitung kolom <strong class="text-amber-300">IPA &amp; IPS yang pertama</strong>.
+              Jika <strong class="text-slate-200">Jumlah Nilai</strong> sama, peringkat ditentukan dari total <strong class="text-amber-300">IPA + IPS</strong> terlebih dahulu; jika masih sama, dilanjutkan ke total <strong class="text-sky-300">AGAMA + PKN</strong>.
             </p>
           </div>
 
           <div class="guide-step rounded-xl p-3.5">
             <div class="flex items-center gap-2 mb-2">
-              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">OTOMATIS 3</span>
-              <span class="text-xs font-bold text-white">Sisipkan Jumlah &amp; Peringkat</span>
+              <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">ATURAN 3</span>
+              <span class="text-xs font-bold text-white">Kelas Tanpa IPA &amp; IPS</span>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Menyisipkan 2 kolom baru (<strong class="text-emerald-300">JUMLAH NILAI</strong> &amp; <strong class="text-emerald-300">PERINGKAT</strong>) berumus Excel aktif (<code class="font-mono-code text-emerald-300">=SUM</code> &amp; <code class="font-mono-code text-emerald-300">=RANK</code>) tanpa merusak format <em>merged cells</em> leger.
+              Untuk rombel Fase F (Kelas XI &amp; XII) yang tidak memiliki mapel IPA &amp; IPS gabungan, penentu jumlah nilai yang sama otomatis memakai total <strong class="text-emerald-300">AGAMA + PKN</strong>.
             </p>
           </div>
         </div>
@@ -639,7 +639,7 @@
             Pilih file Leger Excel (.xlsx) atau seret &amp; lepas ke area ini
           </p>
           <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
-            Otomatis menghitung Jumlah Nilai &amp; Peringkat siswa serta menggeser kolom Ketidakhadiran dan Ekstrakurikuler dengan rapi.
+            Otomatis menghitung Jumlah Nilai &amp; Peringkat (dengan penentu IPA+IPS &amp; Agama+PKN) tanpa merusak format leger.
           </p>
         </div>
 
@@ -689,12 +689,12 @@
             <thead class="bg-slate-950/95 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
               <tr>
                 <th class="px-3.5 py-3 font-semibold">No Absen</th>
-                <th class="px-3.5 py-3 font-semibold">NISN / NIS</th>
                 <th class="px-3.5 py-3 font-semibold">Nama Peserta Didik</th>
-                <th class="px-3 py-3 text-center font-semibold">Mapel Dihitung</th>
-                <th class="px-3 py-3 text-center font-semibold text-sky-300">Rata-rata</th>
+                <th class="px-3 py-3 text-center font-semibold text-amber-300">IPA + IPS</th>
+                <th class="px-3 py-3 text-center font-semibold text-sky-300">Agama + PKN</th>
+                <th class="px-3 py-3 text-center font-semibold">Rata-rata</th>
                 <th class="px-3 py-3 text-center font-semibold text-emerald-400">Jumlah Nilai</th>
-                <th class="px-3.5 py-3 text-center font-semibold text-amber-300">Peringkat</th>
+                <th class="px-3.5 py-3 text-center font-semibold text-indigo-300">Peringkat</th>
               </tr>
             </thead>
             <tbody id="legerPreviewTableBody" class="divide-y divide-slate-800/60 bg-slate-900/30"></tbody>
@@ -1275,7 +1275,7 @@
     }
 
     // =========================================================================
-    // 4. LOGIKA PENGOLAH LEGER (DINAMIS: JUMLAH NILAI & PERINGKAT)
+    // 4. LOGIKA PENGOLAH LEGER (DINAMIS + TIE-BREAKER IPA/IPS & AGAMA/PKN)
     // =========================================================================
     const convertedLegerFiles = [];
     let currentLegerPreviewIdx = null;
@@ -1322,9 +1322,15 @@
       }
 
       // 2. Kumpulkan kolom mapel unik (abaikan duplikat kedua untuk IPA dan IPS)
+      //    Sekaligus catat posisi kolom pertama IPA, IPS, AGAMA (PAIDBP/PAB/PA), dan PKN (PP/PKN)
       const seenIpaIps = new Set();
       const selectedSubjectCols = [];
       const selectedSubjectNames = [];
+
+      let ipaCol = null;
+      let ipsCol = null;
+      let agamaCol = null;
+      let pknCol = null;
 
       for (let c = 5; c < ketidakhadiranCol; c++) {
         const codeRaw = String(extractRawValue(ws.getCell(5, c)) || '').trim();
@@ -1338,17 +1344,31 @@
           seenIpaIps.add(codeUpper);
         }
 
-        selectedSubjectCols.push({
+        const colInfo = {
           colIdx: c,
           colLetter: colNumToLetter(c),
           code: codeRaw
-        });
+        };
+
+        if (codeUpper === 'IPA' && !ipaCol) ipaCol = colInfo;
+        if (codeUpper === 'IPS' && !ipsCol) ipsCol = colInfo;
+        if ((codeUpper === 'PAIDBP' || codeUpper === 'PAB' || codeUpper === 'PA' || codeUpper === 'AGAMA') && !agamaCol) {
+          agamaCol = colInfo;
+        }
+        if ((codeUpper === 'PP' || codeUpper === 'PKN' || codeUpper === 'PPKN') && !pknCol) {
+          pknCol = colInfo;
+        }
+
+        selectedSubjectCols.push(colInfo);
         selectedSubjectNames.push(codeRaw);
       }
 
       if (selectedSubjectCols.length === 0) {
         throw new Error(`Tidak ditemukan kolom mata pelajaran pada baris 5 di file "${file.name}".`);
       }
+
+      const hasIpaIps = Boolean(ipaCol || ipsCol);
+      const hasAgamaPkn = Boolean(agamaCol || pknCol);
 
       // 3. Deteksi baris siswa (mulai baris 8 hingga kolom NO / NAMA kosong)
       let lastStudentRow = 7;
@@ -1391,7 +1411,6 @@
         }
       }
 
-      // Simpan lebar kolom lama mulai dari ketidakhadiranCol
       const oldWidths = {};
       for (let c = ketidakhadiranCol; c <= maxCol + 4; c++) {
         const w = ws.getColumn(c).width;
@@ -1401,12 +1420,10 @@
       // Sisipkan 2 kolom kosong tepat sebelum Ketidakhadiran
       ws.spliceColumns(ketidakhadiranCol, 0, [], []);
 
-      // Kembalikan merged cells yang bergeser +2 kolom
       for (const m of shiftsToRestore) {
         ws.mergeCells(m.minR, m.minC, m.maxR, m.maxC);
       }
 
-      // Kembalikan lebar kolom yang bergeser +2 kolom
       for (const [oldC, w] of Object.entries(oldWidths)) {
         ws.getColumn(Number(oldC) + 2).width = w;
       }
@@ -1424,7 +1441,7 @@
       ws.getCell(4, rankColIdx).value = 'PERINGKAT';
 
       for (let r = 4; r <= 7; r++) {
-        const srcHeader = ws.getCell(r, 4); // Salin gaya header dari kolom D (NIS)
+        const srcHeader = ws.getCell(r, 4);
         [sumColIdx, rankColIdx].forEach(cIdx => {
           const dst = ws.getCell(r, cIdx);
           dst.style = cloneStyle(srcHeader.style);
@@ -1434,14 +1451,30 @@
       ws.getColumn(sumColIdx).width = 14;
       ws.getColumn(rankColIdx).width = 12;
 
-      // Cek apakah kolom mapel terpilih berurutan tanpa lompatan (contiguous)
       const firstSubjLetter = selectedSubjectCols[0].colLetter;
       const lastSubjLetter = selectedSubjectCols[selectedSubjectCols.length - 1].colLetter;
       const isContiguous =
         selectedSubjectCols[selectedSubjectCols.length - 1].colIdx - selectedSubjectCols[0].colIdx + 1 ===
         selectedSubjectCols.length;
 
-      // 6. Isi rumus Excel & hitung pratinjau peringkat
+      // Helper pembuat ekspresi rentang & sel untuk tie-breaker di Excel (SUMPRODUCT)
+      function buildTieRangeExpr(colA, colB, rStart, rEnd) {
+        if (colA && colB) {
+          return `($${colA.colLetter}$${rStart}:$${colA.colLetter}$${rEnd}+$${colB.colLetter}$${rStart}:$${colB.colLetter}$${rEnd})`;
+        }
+        const single = colA || colB;
+        return `($${single.colLetter}$${rStart}:$${single.colLetter}$${rEnd})`;
+      }
+
+      function buildTieCellExpr(colA, colB, rowNum) {
+        if (colA && colB) {
+          return `(${colA.colLetter}${rowNum}+${colB.colLetter}${rowNum})`;
+        }
+        const single = colA || colB;
+        return `${single.colLetter}${rowNum}`;
+      }
+
+      // 6. Isi rumus Excel & hitung pratinjau peringkat dengan tie-breaker bertingkat
       const rawPreviewRows = [];
 
       for (let r = 8; r <= lastStudentRow; r++) {
@@ -1456,7 +1489,38 @@
           ? `SUM(${firstSubjLetter}${r}:${lastSubjLetter}${r})`
           : `SUM(${selectedSubjectCols.map(s => `${s.colLetter}${r}`).join(',')})`;
 
-        const rankFormula = `RANK(${sumColLetter}${r},$${sumColLetter}$8:$${sumColLetter}$${lastStudentRow},0)`;
+        // Bangun rumus PERINGKAT bertingkat menggunakan SUMPRODUCT standar Excel
+        const sumRange = `$${sumColLetter}$8:$${sumColLetter}$${lastStudentRow}`;
+        const sumSelf = `${sumColLetter}${r}`;
+        let rankParts = [`1`, `SUMPRODUCT(--(${sumRange}>${sumSelf}))`];
+
+        if (hasIpaIps && hasAgamaPkn) {
+          const ipaIpsRange = buildTieRangeExpr(ipaCol, ipsCol, 8, lastStudentRow);
+          const ipaIpsSelf = buildTieCellExpr(ipaCol, ipsCol, r);
+          const agamaPknRange = buildTieRangeExpr(agamaCol, pknCol, 8, lastStudentRow);
+          const agamaPknSelf = buildTieCellExpr(agamaCol, pknCol, r);
+
+          rankParts.push(
+            `SUMPRODUCT(--(${sumRange}=${sumSelf}),--(${ipaIpsRange}>${ipaIpsSelf}))`
+          );
+          rankParts.push(
+            `SUMPRODUCT(--(${sumRange}=${sumSelf}),--(${ipaIpsRange}=${ipaIpsSelf}),--(${agamaPknRange}>${agamaPknSelf}))`
+          );
+        } else if (hasIpaIps) {
+          const ipaIpsRange = buildTieRangeExpr(ipaCol, ipsCol, 8, lastStudentRow);
+          const ipaIpsSelf = buildTieCellExpr(ipaCol, ipsCol, r);
+          rankParts.push(
+            `SUMPRODUCT(--(${sumRange}=${sumSelf}),--(${ipaIpsRange}>${ipaIpsSelf}))`
+          );
+        } else if (hasAgamaPkn) {
+          const agamaPknRange = buildTieRangeExpr(agamaCol, pknCol, 8, lastStudentRow);
+          const agamaPknSelf = buildTieCellExpr(agamaCol, pknCol, r);
+          rankParts.push(
+            `SUMPRODUCT(--(${sumRange}=${sumSelf}),--(${agamaPknRange}>${agamaPknSelf}))`
+          );
+        }
+
+        const rankFormula = rankParts.join('+');
 
         ws.getCell(r, sumColIdx).value = { formula: sumFormula };
         ws.getCell(r, rankColIdx).value = { formula: rankFormula };
@@ -1473,6 +1537,11 @@
           }
         }
 
+        const ipaVal = ipaCol ? Number(extractRawValue(ws.getCell(r, ipaCol.colIdx)) || 0) : 0;
+        const ipsVal = ipsCol ? Number(extractRawValue(ws.getCell(r, ipsCol.colIdx)) || 0) : 0;
+        const agamaVal = agamaCol ? Number(extractRawValue(ws.getCell(r, agamaCol.colIdx)) || 0) : 0;
+        const pknVal = pknCol ? Number(extractRawValue(ws.getCell(r, pknCol.colIdx)) || 0) : 0;
+
         rawPreviewRows.push({
           noAbsen: extractRawValue(ws.getCell(r, 1)),
           nisn: String(extractRawValue(ws.getCell(r, 3)) || '-'),
@@ -1481,14 +1550,34 @@
           subjCount: validSubjCount,
           avg: validSubjCount > 0 ? (totalScore / validSubjCount).toFixed(2) : '-',
           total: totalScore,
+          ipaIpsTotal: hasIpaIps ? ipaVal + ipsVal : null,
+          agamaPknTotal: hasAgamaPkn ? agamaVal + pknVal : null,
           rank: 1
         });
       }
 
-      // Hitung peringkat kompetisi standar (1, 2, 3, 3, 5...) untuk pratinjau
-      const sortedTotals = [...rawPreviewRows].map(x => x.total).sort((a, b) => b - a);
+      // Hitung peringkat dengan aturan tie-breaker yang sama persis untuk pratinjau web
       rawPreviewRows.forEach(row => {
-        row.rank = sortedTotals.indexOf(row.total) + 1;
+        let higherCount = 0;
+        for (const other of rawPreviewRows) {
+          if (other.total > row.total) {
+            higherCount++;
+          } else if (other.total === row.total) {
+            const rowTie1 = hasIpaIps ? (row.ipaIpsTotal || 0) : (row.agamaPknTotal || 0);
+            const otherTie1 = hasIpaIps ? (other.ipaIpsTotal || 0) : (other.agamaPknTotal || 0);
+
+            if (otherTie1 > rowTie1) {
+              higherCount++;
+            } else if (otherTie1 === rowTie1 && hasIpaIps && hasAgamaPkn) {
+              const rowTie2 = row.agamaPknTotal || 0;
+              const otherTie2 = other.agamaPknTotal || 0;
+              if (otherTie2 > rowTie2) {
+                higherCount++;
+              }
+            }
+          }
+        }
+        row.rank = 1 + higherCount;
       });
 
       const outBuffer = await wb.xlsx.writeBuffer();
@@ -1498,6 +1587,10 @@
 
       const cleanBaseName = file.name.replace(/\.xlsx$/i, '');
       const outputFilename = `${cleanBaseName} (Jumlah & Peringkat).xlsx`;
+
+      const tieRuleLabel = hasIpaIps
+        ? 'Penentu Kembar: IPA + IPS → Agama + PKN'
+        : 'Penentu Kembar: Agama + PKN';
 
       return {
         originalName: file.name,
@@ -1509,6 +1602,8 @@
         studentCount: rawPreviewRows.length,
         sumColLetter,
         rankColLetter,
+        hasIpaIps,
+        tieRuleLabel,
         previewRows: rawPreviewRows
       };
     }
@@ -1597,7 +1692,7 @@
             <span class="text-slate-700">•</span>
             <span>Siswa: <span class="text-emerald-300 font-semibold">${item.studentCount} siswa</span></span>
             <span class="text-slate-700">•</span>
-            <span>Kolom baru: <span class="font-mono-code text-amber-300">${item.sumColLetter} &amp; ${item.rankColLetter}</span></span>
+            <span class="text-amber-300/90">${escapeHtml(item.tieRuleLabel)}</span>
           </p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1653,7 +1748,7 @@
 
       section.classList.remove('hidden');
       title.textContent = `Pratinjau Leger: ${item.outputFilename}`;
-      subtitle.textContent = `Kelas ${item.kelasLabel} • ${item.subjectCount} mapel unik (${item.subjectNames.join(', ')}) • Kolom Jumlah (${item.sumColLetter}) & Peringkat (${item.rankColLetter}).`;
+      subtitle.textContent = `Kelas ${item.kelasLabel} • ${item.subjectCount} mapel unik • ${item.tieRuleLabel} • Kolom Jumlah (${item.sumColLetter}) & Peringkat (${item.rankColLetter}).`;
 
       renderLegerPreviewRows();
     }
@@ -1709,13 +1804,16 @@
               ? 'bg-orange-500/15 text-orange-300 border-orange-400/35'
               : 'bg-slate-800/80 text-slate-300 border-slate-700';
 
+          const ipaIpsDisplay = r.ipaIpsTotal !== null ? r.ipaIpsTotal : '—';
+          const agamaPknDisplay = r.agamaPknTotal !== null ? r.agamaPknTotal : '—';
+
           return `
             <tr class="hover:bg-slate-800/40 transition-colors">
               <td class="px-3.5 py-2.5 font-mono-code text-[11px] text-slate-400">${r.noAbsen}</td>
-              <td class="px-3.5 py-2.5 font-mono-code text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(r.nisn)} / ${escapeHtml(r.nis)}</td>
               <td class="px-3.5 py-2.5 font-medium text-slate-100 whitespace-nowrap">${escapeHtml(r.name)}</td>
-              <td class="px-3 py-2.5 text-center font-mono-code text-[11px] text-slate-400">${r.subjCount} mapel</td>
-              <td class="px-3 py-2.5 text-center font-mono-code text-xs text-sky-300">${r.avg}</td>
+              <td class="px-3 py-2.5 text-center font-mono-code text-xs text-amber-300">${ipaIpsDisplay}</td>
+              <td class="px-3 py-2.5 text-center font-mono-code text-xs text-sky-300">${agamaPknDisplay}</td>
+              <td class="px-3 py-2.5 text-center font-mono-code text-xs text-slate-300">${r.avg}</td>
               <td class="px-3 py-2.5 text-center">
                 <span class="inline-flex items-center justify-center min-w-[3rem] px-2 py-0.5 rounded-md font-mono-code text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
                   ${r.total}
