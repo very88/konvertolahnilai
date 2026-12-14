@@ -951,7 +951,7 @@
             </div>
             <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Editor Ekstrakurikuler pada Cetakan Rapor PDF</h2>
           </div>
-          <span class="text-[11px] text-slate-400">Format &amp; susunan halaman asli E-Rapor tetap utuh 100%</span>
+          <span class="text-[11px] text-slate-400">Format &amp; susunan halaman asli E-Rapor tetap utuh</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -961,7 +961,7 @@
               <span class="text-xs font-bold text-white">Unggah File Rapor PDF</span>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Unggah file PDF rapor E-Rapor siswa (contoh: <code class="font-mono-code text-rose-300">Rapor_NAMA_SISWA.pdf</code>). Sistem otomatis membaca identitas murid dan daftar ekstrakurikuler pada halaman terakhir.
+              Unggah file PDF asli unduhan langsung dari E-Rapor (contoh: <code class="font-mono-code text-rose-300">Rapor_NAMA_SISWA.pdf</code>). Sistem otomatis membaca identitas murid dan daftar ekstrakurikuler pada halaman terakhir.
             </p>
           </div>
 
@@ -996,7 +996,7 @@
               <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">Unggah File Cetak Rapor (.pdf)</h2>
             </div>
             <p class="text-xs text-slate-400 mt-1.5 sm:pl-8">
-              Unggah satu atau beberapa file PDF rapor siswa sekaligus untuk mengedit bagian Ekstrakurikuler.
+              Unggah satu atau beberapa file PDF rapor asli dari E-Rapor sekaligus untuk mengedit bagian Ekstrakurikuler.
             </p>
           </div>
 
@@ -1029,7 +1029,7 @@
             Pilih file Rapor PDF (.pdf) atau seret &amp; lepas ke area ini
           </p>
           <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
-            Mendukung multi-file PDF rapor siswa. Seluruh halaman, margin, font, dan tanda tangan tetap identik dengan dokumen asli.
+            Mendukung multi-file PDF rapor siswa &amp; multi-stream PDF. Gunakan PDF asli unduhan langsung dari E-Rapor (bukan hasil Print to PDF HP).
           </p>
         </div>
 
@@ -2886,12 +2886,6 @@
       }
 
       const ekskulHeader = items.find(it => it.text.replace(/\s+/g, '').toLowerCase() === 'ekstrakurikuler');
-      const ketHeader = items.find(
-        it =>
-          it.text.replace(/\s+/g, '').toLowerCase() === 'keterangan' &&
-          ekskulHeader &&
-          Math.abs(it.y - ekskulHeader.y) < 12
-      );
       const hadirHeader = items.find(it => it.text.replace(/\s+/g, '').toLowerCase() === 'ketidakhadiran');
 
       const parsedEkskul = [];
@@ -2899,7 +2893,7 @@
         const yTopLimit = ekskulHeader.y - 6;
         const yBotLimit = hadirHeader.y + 8;
 
-        // Batas pemisah kolom dinamis berdasarkan koordinat tabel E-Rapor (No: 56.69, Ekskul: 79.37, Keterangan: 221.10)
+        // Batas pemisah kolom berdasarkan koordinat tabel E-Rapor (No: 56.69, Ekskul: 79.37, Keterangan: 221.10)
         const nameColMinX = 76;
         const descColMinX = 218;
 
@@ -3168,6 +3162,7 @@
       clearTimeout(pdfRenderDebounce);
       pdfRenderDebounce = setTimeout(async () => {
         if (currentPdfIdx === null) return;
+        const alertBox = document.getElementById('pdfEditorAlert');
         try {
           const { pdfBytes, deltaY } = await buildModifiedPdfBytes(loadedPdfFiles[currentPdfIdx]);
           const shiftStatus = document.getElementById('pdfShiftStatus');
@@ -3181,7 +3176,11 @@
           }
           await renderPdfLastPageToCanvas(pdfBytes);
         } catch (err) {
-          console.error('Preview PDF error:', err);
+          if (alertBox) {
+            alertBox.className = 'text-xs rounded-xl px-4 py-3 border bg-rose-500/10 border-rose-500/30 text-rose-200';
+            alertBox.textContent = err.message;
+            alertBox.classList.remove('hidden');
+          }
         }
       }, 250);
     }
@@ -3295,40 +3294,59 @@
     }
 
     async function buildModifiedPdfBytes(pdfItem) {
-      const { PDFDocument, PDFName, PDFRawStream } = PDFLib;
+      const { PDFDocument, PDFName, PDFRawStream, PDFArray } = PDFLib;
       const pdfDoc = await PDFDocument.load(pdfItem.originalBytes);
       const pages = pdfDoc.getPages();
       const lastPage = pages[pages.length - 1];
 
       const contentsRef = lastPage.node.get(PDFName.of('Contents'));
-      const rawStream = pdfDoc.context.lookup(contentsRef);
+      const resolvedContents = pdfDoc.context.lookup(contentsRef);
+
+      // Mendukung Contents berupa single stream maupun PDFArray multi-stream (sering muncul pada unduhan/browser HP)
+      const streamList = [];
+      if (resolvedContents instanceof PDFArray) {
+        for (let i = 0; i < resolvedContents.size(); i++) {
+          const stItem = pdfDoc.context.lookup(resolvedContents.get(i));
+          if (stItem && stItem.contents) {
+            streamList.push(stItem);
+          }
+        }
+      } else if (resolvedContents && resolvedContents.contents) {
+        streamList.push(resolvedContents);
+      }
 
       let streamText = '';
       let isFlate = false;
-      if (rawStream && rawStream.contents) {
-        const filter = rawStream.dict.get(PDFName.of('Filter'));
+      for (const st of streamList) {
+        const filter = st.dict ? st.dict.get(PDFName.of('Filter')) : null;
         if (filter && filter.toString().includes('FlateDecode')) {
           isFlate = true;
-          const inflated = pako.inflate(rawStream.contents);
-          streamText = new TextDecoder('latin1').decode(inflated);
+          const inflated = pako.inflate(st.contents);
+          streamText += new TextDecoder('latin1').decode(inflated) + '\n';
         } else {
-          streamText = new TextDecoder('latin1').decode(rawStream.contents);
+          streamText += new TextDecoder('latin1').decode(st.contents) + '\n';
         }
       }
 
       const alertBox = document.getElementById('pdfEditorAlert');
       if (alertBox) alertBox.classList.add('hidden');
 
-      // Deteksi posisi header tabel Ekstrakurikuler & bagian Ketidakhadiran secara fleksibel (mendukung Tj maupun TJ)
-      const ekskulMatch = streamText.match(/\(Ekstrakurikuler\)[\s\S]{0,120}?ET\s*Q/);
-      const hadirAnchor = '(Ketidakhadiran)';
-      const hadirIdx = streamText.indexOf(hadirAnchor);
+      // Deteksi fleksibel: mendukung teks literal (Ekstrakurikuler) maupun pecahan spasi antar huruf
+      const ekskulMatch = streamText.match(
+        /\(E\s*k\s*s\s*t\s*r\s*a\s*k\s*u\s*r\s*i\s*k\s*u\s*l\s*e\s*r\)[\s\S]{0,150}?ET\s*Q/i
+      );
+      const hadirMatch = streamText.match(
+        /\(K\s*e\s*t\s*i\s*d\s*a\s*k\s*h\s*a\s*d\s*i\s*r\s*a\s*n\)/i
+      );
 
-      if (!ekskulMatch || hadirIdx === -1) {
-        throw new Error('Struktur tabel Ekstrakurikuler standar E-Rapor tidak ditemukan pada halaman terakhir PDF ini.');
+      if (!ekskulMatch || !hadirMatch) {
+        throw new Error(
+          'Format internal PDF ini telah diubah oleh sistem cetak HP/Android (teks diubah menjadi glyph). Gunakan file PDF asli unduhan langsung dari E-Rapor (jangan di-Print/Save ulang lewat HP).'
+        );
       }
 
       const ekskulStartIdx = ekskulMatch.index;
+      const hadirIdx = hadirMatch.index;
       const beforeHeader = streamText.slice(Math.max(0, ekskulStartIdx - 450), ekskulStartIdx + ekskulMatch[0].length);
       const headerRectMatch = beforeHeader.match(
         /56\.69\s+(\d+(?:\.\d+)?)\s+22\.68\s+(-?\d+(?:\.\d+)?)\s+re\s+B/
@@ -3337,7 +3355,7 @@
       const headerHeight = headerRectMatch ? Math.abs(parseFloat(headerRectMatch[2])) : 19.84;
       const tableBodyTopY = headerTopY - headerHeight;
 
-      // Potong sebelum kotak header tabel Ekstrakurikuler (sebelum 56.69 <headerTopY> 22.68) agar ke-3 sel header digambar ulang presisi & lengkap
+      // Potong sebelum kotak header tabel Ekstrakurikuler agar ke-3 sel header (No | Ekstrakurikuler | Keterangan) digambar ulang utuh
       const headerBoxMarker = `56.69 ${headerTopY.toFixed(2)} 22.68`;
       let tableCutStartIdx = streamText.lastIndexOf(headerBoxMarker, ekskulStartIdx);
       if (tableCutStartIdx !== -1) {
@@ -3346,9 +3364,10 @@
           tableCutStartIdx = prevSaveIdx;
         }
       } else {
-        // Fallback jika marker kotak header tidak cocok persis: potong setelah blok Keterangan/Ekstrakurikuler
         const ketAfterEkskul = streamText.slice(ekskulStartIdx, Math.min(streamText.length, ekskulStartIdx + 600));
-        const ketEndMatch = ketAfterEkskul.match(/\(Keterangan\)[\s\S]{0,120}?ET\s*Q/);
+        const ketEndMatch = ketAfterEkskul.match(
+          /\(K\s*e\s*t\s*e\s*r\s*a\s*n\s*g\s*a\s*n\)[\s\S]{0,150}?ET\s*Q/i
+        );
         tableCutStartIdx = ketEndMatch
           ? ekskulStartIdx + ketEndMatch.index + ketEndMatch[0].length
           : ekskulStartIdx + ekskulMatch[0].length;
@@ -3473,8 +3492,10 @@
       }
 
       const encodedBytes = isFlate ? pako.deflate(latin1Bytes) : latin1Bytes;
-      const newStream = PDFRawStream.of(rawStream.dict, encodedBytes);
-      pdfDoc.context.assign(contentsRef, newStream);
+      const baseDict = streamList[0] ? streamList[0].dict : pdfDoc.context.obj({ Filter: PDFName.of('FlateDecode') });
+      const newStream = PDFRawStream.of(baseDict, encodedBytes);
+      const newStreamRef = pdfDoc.context.register(newStream);
+      lastPage.node.set(PDFName.of('Contents'), newStreamRef);
 
       const pdfBytes = await pdfDoc.save();
       return { pdfBytes, deltaY };
