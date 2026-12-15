@@ -5233,8 +5233,8 @@
           pagesItems.push({ pageNum: p, height: viewport.height, items });
         }
 
-        // 1. Extract Student Header Info from Page 1 (top < 125)
-        const p1HeaderItems = pagesItems[0].items.filter(it => it.top < 125);
+        // 1. Extract Student Header Info from Page 1 (top < 125, strictly within printable page width x < 580)
+        const p1HeaderItems = pagesItems[0].items.filter(it => it.top < 125 && it.x < 580);
         const headerLines = groupLines(p1HeaderItems, 4.0);
         const info = {
           nama: '',
@@ -5249,7 +5249,7 @@
 
         for (const l of headerLines) {
           const leftVal = joinLineItems(l.items.filter(i => i.x >= 168 && i.x < 385));
-          const rightVal = joinLineItems(l.items.filter(i => i.x >= 482));
+          const rightVal = joinLineItems(l.items.filter(i => i.x >= 482 && i.x < 580));
           const full = l.text;
           if (full.includes('Nama Murid')) info.nama = leftVal;
           if (full.includes('NIS')) info.nis = leftVal.replace(/\s*\/\s*/g, '/');
@@ -5277,14 +5277,14 @@
         ensureSection('Mata Pelajaran Wajib');
 
         for (const pg of pagesItems) {
-          const tableHeadItem = pg.items.find(i => i.top >= 120 && i.top <= 185 && i.x >= 250 && i.text.includes('Capaian'));
+          const tableHeadItem = pg.items.find(i => i.top >= 120 && i.top <= 185 && i.x >= 250 && i.x < 580 && i.text.includes('Capaian'));
           if (!tableHeadItem) continue;
 
           const minTop = tableHeadItem.top + 14;
           const kokuTitleOnPage = pg.items.find(i => i.top > minTop && i.x >= 220 && i.x <= 340 && i.text.trim() === 'Kokurikuler');
           const maxTop = kokuTitleOnPage ? kokuTitleOnPage.top - 12 : 795;
 
-          const bodyItems = pg.items.filter(i => i.top >= minTop && i.top <= maxTop);
+          const bodyItems = pg.items.filter(i => i.top >= minTop && i.top <= maxTop && i.x < 580);
           if (bodyItems.length === 0) continue;
 
           const sectionBanners = [];
@@ -5396,9 +5396,17 @@
           }
         }
 
-        // 3. Extract Last Page Non-Subject Sections
-        const lastPage = pagesItems[pagesItems.length - 1];
-        const lpItems = lastPage.items.filter(i => i.top >= 130 && i.top <= 795);
+        // 3. Extract Kokurikuler, Ekstrakurikuler, Ketidakhadiran & Catatan Wali Kelas
+        // Cari halaman yang memuat judul "Kokurikuler" / "Ekstrakurikuler" (pada rapor 4 halaman berada di Halaman 3, bukan halaman terakhir!)
+        let closingPage = pagesItems[pagesItems.length - 1];
+        for (let pIdx = pagesItems.length - 1; pIdx >= 0; pIdx--) {
+          const pItems = pagesItems[pIdx].items.filter(i => i.x < 580);
+          if (pItems.some(i => i.text.trim() === 'Kokurikuler' || i.text.includes('Ekstrakurikuler') || i.text.includes('Ketidakhadiran'))) {
+            closingPage = pagesItems[pIdx];
+            break;
+          }
+        }
+        const lpItems = closingPage.items.filter(i => i.top >= 130 && i.top <= 795 && i.x < 580);
 
         const kokurikulerTitle = lpItems.find(i => i.x >= 220 && i.x <= 340 && i.text.trim() === 'Kokurikuler');
         const ekskulHeader = lpItems.find(i => i.text.includes('Ekstrakurikuler'));
@@ -5406,19 +5414,19 @@
         const tanggapanHeader = lpItems.find(i => i.text.includes('Tanggapan'));
 
         const kokuTop = kokurikulerTitle ? kokurikulerTitle.top + 14 : 158;
-        const kokuBot = ekskulHeader ? ekskulHeader.top - 10 : 275;
+        const kokuBot = ekskulHeader ? ekskulHeader.top - 10 : 375;
         const kokuLines = groupLines(lpItems.filter(i => i.top >= kokuTop && i.top <= kokuBot), 3.2);
         const kokurikulerText = kokuLines.map(l => l.text).join('\n');
 
         const ekskulTop = ekskulHeader ? ekskulHeader.top + 12 : 295;
-        const ekskulBot = absenHeader ? absenHeader.top - 8 : 335;
+        const ekskulBot = absenHeader ? absenHeader.top - 8 : 455;
         const ekskulItems = lpItems.filter(i => i.top >= ekskulTop && i.top <= ekskulBot);
         const ekskulNo = ekskulItems.find(i => i.x < 80 && /^\d+$/.test(i.text.trim()));
         const ekskulNama = groupLines(ekskulItems.filter(i => i.x >= 80 && i.x < 220), 3.5).map(l => l.text).join(' ').trim();
         const ekskulKet = groupLines(ekskulItems.filter(i => i.x >= 220), 3.5).map(l => l.text).join(' ').trim();
 
         const absenTop = absenHeader ? absenHeader.top + 12 : 358;
-        const absenBot = tanggapanHeader ? tanggapanHeader.top - 10 : 428;
+        const absenBot = tanggapanHeader ? tanggapanHeader.top - 10 : 550;
         const absenItems = lpItems.filter(i => i.top >= absenTop && i.top <= absenBot && i.x < 210);
         const absenLines = groupLines(absenItems, 3.5);
         let sakit = '0 hari', izin = '0 hari', tanpaKet = '0 hari';
@@ -5432,13 +5440,14 @@
         const catatanItems = lpItems.filter(i => i.top >= absenTop && i.top <= absenBot && i.x >= 220);
         const catatanText = groupLines(catatanItems, 3.5).map(l => l.text).join(' ').trim();
 
-        // Cari blok tanda tangan mulai dari halaman terakhir; jika halaman terakhir hanya berisi tabel (misal rapor 4 halaman),
-        // fallback pencarian ke halaman terakhir yang tidak memuat tabel Capaian/Kokurikuler
-        const sigTop = tanggapanHeader ? tanggapanHeader.top + 70 : 125;
-        let sigItems = lpItems.filter(i => i.top >= sigTop);
+        // Cari blok tanda tangan mulai dari halaman terakhir; jika belum ketemu, periksa halaman sebelumnya
+        const sigTop = (closingPage === pagesItems[pagesItems.length - 1] && tanggapanHeader)
+          ? tanggapanHeader.top + 70
+          : 125;
+        let sigItems = pagesItems[pagesItems.length - 1].items.filter(i => i.top >= sigTop && i.top <= 795 && i.x < 580);
         if (!sigItems.some(i => i.text.includes('Orang') || i.text.includes('Wali') || i.text.includes('Kepala'))) {
           for (let pIdx = pagesItems.length - 1; pIdx >= 0; pIdx--) {
-            const pItems = pagesItems[pIdx].items.filter(i => i.top >= 125 && i.top <= 795);
+            const pItems = pagesItems[pIdx].items.filter(i => i.top >= 125 && i.top <= 795 && i.x < 580);
             if (pItems.some(i => i.text.includes('Orang') || i.text.includes('Wali') || i.text.includes('Kepala'))) {
               sigItems = pItems;
               break;
