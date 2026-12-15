@@ -3057,6 +3057,8 @@
       return {
         numPages,
         ekskulPageIdx,
+        ekskulHeaderY: ekskulHeader ? ekskulHeader.y : null,
+        hadirHeaderY: hadirHeader ? hadirHeader.y : null,
         studentName,
         studentClass,
         ekskulList: parsedEkskul,
@@ -3085,6 +3087,8 @@
               studentClass: parsed.studentClass,
               numPages: parsed.numPages,
               ekskulPageIdx: parsed.ekskulPageIdx,
+              ekskulHeaderY: parsed.ekskulHeaderY,
+              hadirHeaderY: parsed.hadirHeaderY,
               ekskulList: parsed.ekskulList,
               attendanceData: parsed.attendanceData
             }) - 1;
@@ -3593,6 +3597,20 @@
       return { ops, bottomY };
     }
 
+    // Pencocokan fleksibel untuk kata kunci di dalam stream PDF (literal spasi, tanpa spasi, atau array TJ)
+    function findKeywordMatchInStream(streamText, keyword) {
+      const letters = keyword.split('').map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const literalPattern = new RegExp(`\\(${letters.join('\\s*')}\\)[\\s\\S]{0,180}?ET(?:\\s*Q)?`, 'i');
+      const literalMatch = streamText.match(literalPattern);
+      if (literalMatch) return literalMatch;
+
+      const tjPattern = new RegExp(
+        `\\[(?:[^\\]]*?\\(${letters.join('\\)[^\\]]*?\\(')}\\))[^\\]]*?\\]\\s*TJ[\\s\\S]{0,180}?ET(?:\\s*Q)?`,
+        'i'
+      );
+      return streamText.match(tjPattern);
+    }
+
     async function buildModifiedPdfBytes(pdfItem) {
       const { PDFDocument, rgb } = PDFLib;
       const pdfDoc = await PDFDocument.load(pdfItem.originalBytes);
@@ -3608,55 +3626,72 @@
       const alertBox = document.getElementById('pdfEditorAlert');
       if (alertBox) alertBox.classList.add('hidden');
 
-      const ekskulMatch = streamText.match(
-        /\(E\s*k\s*s\s*t\s*r\s*a\s*k\s*u\s*r\s*i\s*k\s*u\s*l\s*e\s*r\)[\s\S]{0,150}?ET\s*Q/i
-      );
-      const hadirMatch = streamText.match(
-        /\(K\s*e\s*t\s*i\s*d\s*a\s*k\s*h\s*a\s*d\s*i\s*r\s*a\s*n\)/i
-      );
+      const ekskulMatch = findKeywordMatchInStream(streamText, 'Ekstrakurikuler');
+      const hadirMatch = findKeywordMatchInStream(streamText, 'Ketidakhadiran');
 
-      if (!ekskulMatch || !hadirMatch) {
+      if (!ekskulMatch && !hadirMatch && pdfItem.ekskulHeaderY === null) {
         throw new Error(
           'Format internal PDF ini tidak sesuai standar E-Rapor. Gunakan file PDF asli unduhan langsung dari E-Rapor.'
         );
       }
 
-      const ekskulStartIdx = ekskulMatch.index;
-      const hadirIdx = hadirMatch.index;
-      const beforeHeader = streamText.slice(Math.max(0, ekskulStartIdx - 450), ekskulStartIdx + ekskulMatch[0].length);
-      const headerRectMatch = beforeHeader.match(
-        /56\.69\s+(\d+(?:\.\d+)?)\s+22\.68\s+(-?\d+(?:\.\d+)?)\s+re\s+B/
-      );
-      const headerTopY = headerRectMatch ? parseFloat(headerRectMatch[1]) : 453.54;
-      const headerHeight = headerRectMatch ? Math.abs(parseFloat(headerRectMatch[2])) : 19.84;
+      const ekskulStartIdx = ekskulMatch ? ekskulMatch.index : -1;
+      const hadirIdx = hadirMatch ? hadirMatch.index : -1;
+
+      // Deteksi koordinat kotak header tabel Ekstrakurikuler dengan fallback ke posisi Y dari PDF.js
+      let headerTopY = pdfItem.ekskulHeaderY ? pdfItem.ekskulHeaderY + 12.5 : 453.54;
+      let headerHeight = 19.84;
+
+      if (ekskulStartIdx !== -1) {
+        const beforeHeader = streamText.slice(
+          Math.max(0, ekskulStartIdx - 500),
+          ekskulStartIdx + ekskulMatch[0].length
+        );
+        const headerRectMatch = beforeHeader.match(
+          /56\.69\s+(\d+(?:\.\d+)?)\s+22\.68\s+(-?\d+(?:\.\d+)?)\s+re\s+[BbFf]/
+        );
+        if (headerRectMatch) {
+          headerTopY = parseFloat(headerRectMatch[1]);
+          headerHeight = Math.abs(parseFloat(headerRectMatch[2]));
+        }
+      }
       const tableBodyTopY = headerTopY - headerHeight;
 
-      const headerBoxMarker = `56.69 ${headerTopY.toFixed(2)} 22.68`;
-      let tableCutStartIdx = streamText.lastIndexOf(headerBoxMarker, ekskulStartIdx);
-      if (tableCutStartIdx !== -1) {
-        const prevSaveIdx = streamText.lastIndexOf('0.973 0.973 1.000 rg', tableCutStartIdx);
-        if (prevSaveIdx !== -1 && tableCutStartIdx - prevSaveIdx < 120) {
-          tableCutStartIdx = prevSaveIdx;
+      let tableCutStartIdx = -1;
+      if (ekskulStartIdx !== -1) {
+        const headerBoxMarker = `56.69 ${headerTopY.toFixed(2)} 22.68`;
+        tableCutStartIdx = streamText.lastIndexOf(headerBoxMarker, ekskulStartIdx);
+        if (tableCutStartIdx !== -1) {
+          const prevSaveIdx = streamText.lastIndexOf('0.973 0.973 1.000 rg', tableCutStartIdx);
+          if (prevSaveIdx !== -1 && tableCutStartIdx - prevSaveIdx < 140) {
+            tableCutStartIdx = prevSaveIdx;
+          }
+        } else {
+          const ketAfterEkskul = streamText.slice(ekskulStartIdx, Math.min(streamText.length, ekskulStartIdx + 650));
+          const ketEndMatch = findKeywordMatchInStream(ketAfterEkskul, 'Keterangan');
+          tableCutStartIdx = ketEndMatch
+            ? ekskulStartIdx + ketEndMatch.index + ketEndMatch[0].length
+            : ekskulStartIdx + ekskulMatch[0].length;
         }
-      } else {
-        const ketAfterEkskul = streamText.slice(ekskulStartIdx, Math.min(streamText.length, ekskulStartIdx + 600));
-        const ketEndMatch = ketAfterEkskul.match(
-          /\(K\s*e\s*t\s*e\s*r\s*a\s*n\s*g\s*a\s*n\)[\s\S]{0,150}?ET\s*Q/i
-        );
-        tableCutStartIdx = ketEndMatch
-          ? ekskulStartIdx + ketEndMatch.index + ketEndMatch[0].length
-          : ekskulStartIdx + ekskulMatch[0].length;
       }
 
-      const hadirBlockStartSearch = streamText.lastIndexOf('0.973 0.973 1.000 rg', hadirIdx);
-      const hadirStartIdx = hadirBlockStartSearch !== -1 ? hadirBlockStartSearch : hadirIdx;
+      let hadirStartIdx = -1;
+      let oldHadirTopY = pdfItem.hadirHeaderY ? pdfItem.hadirHeaderY + 12.5 : 392.60;
 
-      const hadirRectMatch = streamText
-        .slice(hadirStartIdx, hadirIdx + 80)
-        .match(/56\.69\s+(\d+(?:\.\d+)?)\s+150\.24/);
-      const oldHadirTopY = hadirRectMatch ? parseFloat(hadirRectMatch[1]) : 392.60;
+      if (hadirIdx !== -1) {
+        const hadirBlockStartSearch = streamText.lastIndexOf('0.973 0.973 1.000 rg', hadirIdx);
+        hadirStartIdx = hadirBlockStartSearch !== -1 ? hadirBlockStartSearch : hadirIdx;
+
+        const hadirRectMatch = streamText
+          .slice(hadirStartIdx, Math.min(streamText.length, hadirIdx + 120))
+          .match(/56\.69\s+(\d+(?:\.\d+)?)\s+150\.24/);
+        if (hadirRectMatch) {
+          oldHadirTopY = parseFloat(hadirRectMatch[1]);
+        }
+      }
+
       const gapBeforeHadir = 11.34;
-      const oldTableBodyHeight = tableBodyTopY - (oldHadirTopY + gapBeforeHadir);
+      const oldTableBodyHeight = Math.max(29.76, tableBodyTopY - (oldHadirTopY + gapBeforeHadir));
 
       const activeRows = pdfItem.ekskulList
         .map(r => ({
@@ -3735,14 +3770,19 @@
       const deltaY = newTableBodyHeight - oldTableBodyHeight;
       let movedToPage4 = false;
 
-      const prefixStream = streamText.slice(0, tableCutStartIdx);
-      const suffixStreamRaw = streamText.slice(hadirStartIdx);
+      const hasValidSplit = tableCutStartIdx !== -1 && hadirStartIdx !== -1 && hadirStartIdx >= tableCutStartIdx;
+      const prefixStream = hasValidSplit
+        ? streamText.slice(0, tableCutStartIdx)
+        : shiftPdfOpsGlobal(streamText, headerTopY + 2, 900);
+      const suffixStreamRaw = hasValidSplit ? streamText.slice(hadirStartIdx) : '';
 
       if (isFourPageReport) {
         movedToPage4 = true;
 
         // 1. Pada Halaman 3: Hapus 3 tabel bawah dari Halaman 3 (pertahankan footer di y < 48)
-        const footerOnlySuffix = shiftPdfOpsGlobal(suffixStreamRaw, oldHadirTopY + 5, 900);
+        const footerOnlySuffix = hasValidSplit
+          ? shiftPdfOpsGlobal(suffixStreamRaw, oldHadirTopY + 5, 900)
+          : '';
         const finalPage3Stream = `${prefixStream}\n${newTableOps.join('\n')}\n${footerOnlySuffix}`;
         encodePageContentStream(pdfDoc, ekskulPage, finalPage3Stream, isFlate, baseDict);
 
@@ -3788,11 +3828,9 @@
           alertBox.classList.remove('hidden');
         }
 
-        const shiftedSuffixStream = shiftPdfOpsGlobal(
-          suffixStreamRaw,
-          oldHadirTopY + 5,
-          deltaY
-        );
+        const shiftedSuffixStream = hasValidSplit
+          ? shiftPdfOpsGlobal(suffixStreamRaw, oldHadirTopY + 5, deltaY)
+          : '';
 
         const finalStreamText = `${prefixStream}\n${newTableOps.join('\n')}\n${shiftedSuffixStream}`;
         encodePageContentStream(pdfDoc, ekskulPage, finalStreamText, isFlate, baseDict);
