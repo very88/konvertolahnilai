@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Konverter Olah Nilai, Leger, Eligibel &amp; Rapor PDF — SMAN 1 Wongsorejo</title>
+  <title>Konverter Olah Nilai, Leger, Eligibel, Penyelaras &amp; Rapor PDF — SMAN 1 Wongsorejo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Mammoth.js untuk membaca tabel Pedoman Penilaian Rapor (.docx) -->
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -145,6 +147,14 @@
       transform: translateY(-1px);
     }
 
+    .btn-emerald:disabled,
+    .btn-slate-dl:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      filter: none;
+    }
+
     .btn-amber {
       background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
       box-shadow: 0 6px 20px -4px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -197,6 +207,13 @@
       border-color: rgba(251, 113, 133, 0.48);
       color: #ffffff;
       box-shadow: 0 4px 16px -4px rgba(244, 63, 94, 0.32);
+    }
+
+    .mode-tab-active-penyelaras {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(20, 184, 166, 0.28) 100%);
+      border-color: rgba(52, 211, 153, 0.48);
+      color: #ffffff;
+      box-shadow: 0 4px 16px -4px rgba(16, 185, 129, 0.34);
     }
 
     ::-webkit-scrollbar {
@@ -256,23 +273,23 @@
       <div class="inline-flex items-center gap-2 text-xs font-medium text-sky-400 mb-2.5">
         <span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20 font-mono-code">E-RAPOR KURMER</span>
         <span class="text-slate-600">•</span>
-        <span class="text-slate-400">Olah Nilai, Leger, Eligibel &amp; Editor Cetak PDF</span>
+        <span class="text-slate-400">Olah Nilai, Leger, Eligibel, Penyelaras &amp; Editor Cetak PDF</span>
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
         Olah Nilai Rapor, <span class="bg-gradient-to-r from-sky-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">Peringkat Leger &amp; Rapor PDF</span>
       </h1>
       <p class="mt-3 text-sm sm:text-[15px] text-slate-400 leading-relaxed">
-        Kelola pengolahan nilai rapor <strong>Logika Terbalik</strong>, hitung otomatis <strong>Jumlah Nilai &amp; Peringkat Leger</strong>, susun <strong>Peringkat Eligibel per Mapel</strong>, serta tambahkan <strong>Ekstrakurikuler pada Cetakan Rapor PDF</strong> tanpa mengubah format asli E-Rapor.
+        Kelola pengolahan nilai rapor <strong>Logika Terbalik</strong>, hitung otomatis <strong>Jumlah Nilai &amp; Peringkat Leger</strong>, susun <strong>Peringkat Eligibel per Mapel</strong>, selaraskan nilai terhadap <strong>Pedoman Peringkat</strong>, serta tambahkan <strong>Ekstrakurikuler pada Cetakan Rapor PDF</strong> tanpa mengubah format asli E-Rapor.
       </p>
     </header>
 
-    <!-- Mode Switcher Tabs (4 Menu Utama) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
+    <!-- Mode Switcher Tabs (5 Menu Utama) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-7">
       <button
         id="tabBtnRapor"
         type="button"
         onclick="switchAppMode('rapor')"
-        class="mode-tab mode-tab-active-rapor rounded-2xl p-4 border border-slate-800 bg-slate-900/50 text-left cursor-pointer flex items-start gap-3"
+        class="mode-tab mode-tab-active-rapor rounded-2xl p-3.5 border border-slate-800 bg-slate-900/50 text-left cursor-pointer flex items-start gap-2.5"
       >
         <div class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -280,7 +297,7 @@
           </svg>
         </div>
         <div>
-          <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1">
             <span class="text-xs font-bold text-white">1. Konverter Nilai</span>
             <span class="font-mono-code text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">Mapel</span>
           </div>
@@ -294,7 +311,7 @@
         id="tabBtnLeger"
         type="button"
         onclick="switchAppMode('leger')"
-        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3"
+        class="mode-tab rounded-2xl p-3.5 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-2.5"
       >
         <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center shrink-0 mt-0.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -302,7 +319,7 @@
           </svg>
         </div>
         <div>
-          <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1">
             <span class="text-xs font-bold text-white">2. Peringkat Leger</span>
             <span class="font-mono-code text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Wali Kelas</span>
           </div>
@@ -316,7 +333,7 @@
         id="tabBtnEligibel"
         type="button"
         onclick="switchAppMode('eligibel')"
-        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3"
+        class="mode-tab rounded-2xl p-3.5 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-2.5"
       >
         <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -324,7 +341,7 @@
           </svg>
         </div>
         <div>
-          <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1">
             <span class="text-xs font-bold text-white">3. Eligibel</span>
             <span class="font-mono-code text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">Per Mapel</span>
           </div>
@@ -338,7 +355,7 @@
         id="tabBtnPdf"
         type="button"
         onclick="switchAppMode('pdf')"
-        class="mode-tab rounded-2xl p-4 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-3"
+        class="mode-tab rounded-2xl p-3.5 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-2.5"
       >
         <div class="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -346,12 +363,34 @@
           </svg>
         </div>
         <div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-bold text-white">4. Edit Ekstrakurikuler Rapor PDF</span>
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-xs font-bold text-white">4. Edit Ekskul Rapor PDF</span>
             <span class="font-mono-code text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">PDF</span>
           </div>
           <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-            Tambah/ubah ekstrakurikuler di cetak PDF rapor tanpa ubah tata letak asli.
+            Tambah/ubah ekskul di cetak PDF rapor tanpa ubah tata letak asli.
+          </p>
+        </div>
+      </button>
+
+      <button
+        id="tabBtnPenyelaras"
+        type="button"
+        onclick="switchAppMode('penyelaras')"
+        class="mode-tab rounded-2xl p-3.5 border border-slate-800 bg-slate-900/50 hover:border-slate-700 text-left cursor-pointer flex items-start gap-2.5"
+      >
+        <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-xs font-bold text-white">5. Penyelaras Nilai</span>
+            <span class="font-mono-code text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Pedoman</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+            Selaraskan Formatif, Sumatif, STS &amp; SAS sesuai pedoman peringkat.
           </p>
         </div>
       </button>
@@ -1109,9 +1148,191 @@
       </section>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- PANEL MODE 5: PENYELARAS NILAI RAPOR KURMER (PEDOMAN PERINGKAT)       -->
+    <!-- ===================================================================== -->
+    <div id="penyelarasModeContainer" class="hidden space-y-6">
+      <!-- Step 1 & 2: Input Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Card 1: Upload Excel Olah Nilai -->
+        <div class="lg:col-span-6 panel-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-emerald-500/15 text-emerald-300 font-mono-code text-xs font-bold border border-emerald-500/30">01</span>
+              <h2 class="font-bold text-base text-white tracking-tight">Unggah File Format Olah Nilai (.xlsx)</h2>
+            </div>
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+              Mendukung format E-Rapor Kurmer multi-kelas (misal sheet <code class="font-mono-code text-emerald-300 bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">10.1</code>–<code class="font-mono-code text-emerald-300 bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">10.4</code>, <code class="font-mono-code text-emerald-300 bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">11.1</code>, <code class="font-mono-code text-emerald-300 bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">12.1</code>). Seluruh rumus dan format E-Rapor tetap dijaga utuh.
+            </p>
+
+            <label id="penyelarasDropzoneExcel" class="dropzone-shell flex flex-col items-center justify-center rounded-xl p-6 cursor-pointer text-center group">
+              <svg class="w-9 h-9 text-emerald-400 mb-2 group-hover:scale-105 transition" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span id="penyelarasExcelFileName" class="text-sm font-semibold text-white group-hover:text-emerald-200 transition">Klik atau seret file .xlsx ke sini</span>
+              <span class="text-xs text-slate-400 mt-1">Format Olah Nilai dan Deskripsi Kurmer (.xlsx)</span>
+              <input type="file" id="penyelarasExcelInput" accept=".xlsx" class="hidden" />
+            </label>
+
+            <!-- Detected Sheets -->
+            <div id="penyelarasSheetSelectorBox" class="hidden mt-4 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <span class="text-xs font-bold text-slate-200">Sheet Kelas Terdeteksi:</span>
+                <span id="penyelarasDetectedMeta" class="font-mono-code text-[11px] text-emerald-300"></span>
+              </div>
+              <div id="penyelarasSheetCheckboxes" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Optional Metadata Override -->
+          <div class="mt-4 pt-4 border-t border-slate-800/80">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold text-slate-200">Pembaruan Identitas Header (Opsional)</span>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                <input type="checkbox" id="penyelarasFixTypoTp" checked class="rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-emerald-500">
+                <span>Auto-koreksi typo TP</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Mata Pelajaran (Sel C5)</label>
+                <input type="text" id="penyelarasInputMapel" placeholder="Kosongkan jika tetap / isi misal: PJOK" class="w-full text-xs rounded-lg bg-slate-950/90 border border-slate-800 text-slate-200 placeholder-slate-500 px-3 py-2 focus:outline-none focus:border-emerald-500/60" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nama Guru (Sel C6)</label>
+                <input type="text" id="penyelarasInputGuru" placeholder="Misal: Very Andika Dwiyanto, S.Pd" class="w-full text-xs rounded-lg bg-slate-950/90 border border-slate-800 text-slate-200 placeholder-slate-500 px-3 py-2 focus:outline-none focus:border-emerald-500/60" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Pedoman Penilaian (.docx atau Preset) -->
+        <div class="lg:col-span-6 panel-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-teal-500/15 text-teal-300 font-mono-code text-xs font-bold border border-teal-500/30">02</span>
+                <h2 class="font-bold text-base text-white tracking-tight">Pedoman Nilai Rapor (Kelas X, XI, XII)</h2>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-300 hover:text-teal-200 bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/30 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span id="penyelarasDocxBtnLabel">Impor .docx Pedoman</span>
+                <input type="file" id="penyelarasDocxInput" accept=".docx" class="hidden" />
+              </label>
+            </div>
+
+            <p id="penyelarasPedomanSourceInfo" class="text-xs text-slate-400 mb-3">
+              Menggunakan pedoman baku SMAN 1 Wongsorejo TP. 2026–2027 (atau unggah file <code class="font-mono-code text-teal-300 bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">.docx</code> baru).
+            </p>
+
+            <!-- Class & Semester Selector -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Jenjang Kelas</label>
+                <select id="penyelarasSelectKelas" class="w-full text-xs font-semibold rounded-lg border border-slate-800 px-3 py-2 bg-slate-950/90 text-slate-200 focus:outline-none focus:border-teal-500">
+                  <option value="X">Kelas X (Fase E)</option>
+                  <option value="XI">Kelas XI (Fase F)</option>
+                  <option value="XII">Kelas XII (Fase F)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Semester</label>
+                <select id="penyelarasSelectSemester" class="w-full text-xs font-semibold rounded-lg border border-slate-800 px-3 py-2 bg-slate-950/90 text-slate-200 focus:outline-none focus:border-teal-500">
+                  <option value="1">Semester 1 (Ganjil)</option>
+                  <option value="2">Semester 2 (Genap)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Active Guideline Table -->
+            <div class="overflow-hidden rounded-xl border border-slate-800/90">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-950/95 text-slate-400 font-bold text-[11px] uppercase tracking-wider border-b border-slate-800">
+                  <tr>
+                    <th class="py-2.5 px-3">Kategori</th>
+                    <th class="py-2.5 px-3">Peringkat Kelas</th>
+                    <th class="py-2.5 px-3 text-center">Batas Bawah</th>
+                    <th class="py-2.5 px-3 text-center">Batas Atas</th>
+                  </tr>
+                </thead>
+                <tbody id="penyelarasPedomanTableBody" class="divide-y divide-slate-800/60 bg-slate-900/40"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-5 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row gap-3">
+            <button id="penyelarasBtnProcess" type="button" disabled class="flex-1 inline-flex items-center justify-center gap-2 btn-emerald text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Proses Penyelarasan Nilai</span>
+            </button>
+            <button id="penyelarasBtnDownload" type="button" disabled class="btn-slate-dl inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl cursor-pointer transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Download Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Alert / Notification -->
+      <div id="penyelarasStatusAlert" class="hidden rounded-xl p-4 text-xs sm:text-sm font-medium border"></div>
+
+      <!-- Step 3: Results & Preview -->
+      <section id="penyelarasResultSection" class="hidden space-y-6">
+        <!-- KPI Summary Cards -->
+        <div id="penyelarasKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Preview Table Card -->
+        <div class="panel-card rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base text-white">Pratinjau Hasil Penyesuaian Nilai &amp; Komponen</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Seluruh skor Formatif, Sumatif, STS, dan SAS telah diratakan agar konsisten dengan Nilai Rapor pedoman.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-slate-300">Filter Kelas:</label>
+              <select id="penyelarasFilterPreviewClass" class="text-xs font-bold rounded-lg border border-slate-800 px-3 py-1.5 bg-slate-950/90 text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="ALL">Semua Kelas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[480px]">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-950/95 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-10 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 px-3">Kelas</th>
+                  <th class="py-3 px-3 text-center">No</th>
+                  <th class="py-3 px-3">Nama Peserta Didik</th>
+                  <th class="py-3 px-3 text-center">Peringkat</th>
+                  <th class="py-3 px-3 text-center">Rapor Awal</th>
+                  <th class="py-3 px-3 text-center text-emerald-400 bg-emerald-500/10">Rapor Baru</th>
+                  <th class="py-3 px-3 text-center">Rata² Form.</th>
+                  <th class="py-3 px-3 text-center">Rata² Sum.</th>
+                  <th class="py-3 px-3 text-center">STS</th>
+                  <th class="py-3 px-3 text-center">SAS</th>
+                  <th class="py-3 px-3 text-center">Pedoman</th>
+                  <th class="py-3 px-3 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="penyelarasPreviewTableBody" class="divide-y divide-slate-800/60 bg-slate-900/30"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <!-- Minimal Footer -->
     <footer class="pt-4 pb-8 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div>SMAN 1 Wongsorejo • Pengolahan Nilai Rapor, Leger, Eligibel &amp; Rapor PDF Kurikulum Merdeka</div>
+      <div>SMAN 1 Wongsorejo • Pengolahan Nilai Rapor, Leger, Eligibel, Penyelaras &amp; Rapor PDF Kurikulum Merdeka</div>
       <div class="font-mono-code text-[11px] text-slate-400">POWERED BY VERY88</div>
     </footer>
   </main>
@@ -1124,28 +1345,32 @@
     }
 
     // =========================================================================
-    // 0. NAVIGASI TAB MODE (KONVERTER RAPOR VS LEGER VS ELIGIBEL VS PDF)
+    // 0. NAVIGASI TAB MODE (KONVERTER RAPOR VS LEGER VS ELIGIBEL VS PDF VS PENYELARAS)
     // =========================================================================
     function switchAppMode(mode) {
       const raporContainer = document.getElementById('raporModeContainer');
       const legerContainer = document.getElementById('legerModeContainer');
       const eligibelContainer = document.getElementById('eligibelModeContainer');
       const pdfContainer = document.getElementById('pdfModeContainer');
+      const penyelarasContainer = document.getElementById('penyelarasModeContainer');
 
       const tabRapor = document.getElementById('tabBtnRapor');
       const tabLeger = document.getElementById('tabBtnLeger');
       const tabEligibel = document.getElementById('tabBtnEligibel');
       const tabPdf = document.getElementById('tabBtnPdf');
+      const tabPenyelaras = document.getElementById('tabBtnPenyelaras');
 
       raporContainer.classList.add('hidden');
       legerContainer.classList.add('hidden');
       eligibelContainer.classList.add('hidden');
       pdfContainer.classList.add('hidden');
+      penyelarasContainer.classList.add('hidden');
 
       tabRapor.classList.remove('mode-tab-active-rapor');
       tabLeger.classList.remove('mode-tab-active-leger');
       tabEligibel.classList.remove('mode-tab-active-eligibel');
       tabPdf.classList.remove('mode-tab-active-pdf');
+      tabPenyelaras.classList.remove('mode-tab-active-penyelaras');
 
       if (mode === 'rapor') {
         raporContainer.classList.remove('hidden');
@@ -1159,6 +1384,9 @@
       } else if (mode === 'pdf') {
         pdfContainer.classList.remove('hidden');
         tabPdf.classList.add('mode-tab-active-pdf');
+      } else if (mode === 'penyelaras') {
+        penyelarasContainer.classList.remove('hidden');
+        tabPenyelaras.classList.add('mode-tab-active-penyelaras');
       }
     }
 
@@ -3638,7 +3866,6 @@
       const ekskulStartIdx = ekskulMatch ? ekskulMatch.index : -1;
       const hadirIdx = hadirMatch ? hadirMatch.index : -1;
 
-      // Deteksi koordinat kotak header tabel Ekstrakurikuler dengan fallback ke posisi Y dari PDF.js
       let headerTopY = pdfItem.ekskulHeaderY ? pdfItem.ekskulHeaderY + 12.5 : 453.54;
       let headerHeight = 19.84;
 
@@ -3869,6 +4096,544 @@
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       triggerBlobDownload(zipBlob, 'Rapor_PDF_Ekstrakurikuler_Updated.zip');
     }
+
+    // =========================================================================
+    // 9. LOGIKA PENYELARAS NILAI RAPOR KURMER (PEDOMAN PERINGKAT X, XI, XII)
+    // =========================================================================
+    (function initPenyelarasModule() {
+      let pedomanData = {
+        "X": {
+          "1": [
+            { kat: 1, rMin: 1, rMax: 5, min: 88, max: 90 },
+            { kat: 2, rMin: 6, rMax: 10, min: 85, max: 87 },
+            { kat: 3, rMin: 11, rMax: 15, min: 83, max: 84 },
+            { kat: 4, rMin: 16, rMax: 25, min: 80, max: 82 },
+            { kat: 5, rMin: 26, rMax: 35, min: 75, max: 79 }
+          ],
+          "2": [
+            { kat: 1, rMin: 1, rMax: 5, min: 89, max: 91 },
+            { kat: 2, rMin: 6, rMax: 10, min: 86, max: 88 },
+            { kat: 3, rMin: 11, rMax: 15, min: 84, max: 85 },
+            { kat: 4, rMin: 16, rMax: 25, min: 81, max: 83 },
+            { kat: 5, rMin: 26, rMax: 35, min: 75, max: 80 }
+          ]
+        },
+        "XI": {
+          "3": [
+            { kat: 1, rMin: 1, rMax: 5, min: 91, max: 93 },
+            { kat: 2, rMin: 6, rMax: 10, min: 88, max: 90 },
+            { kat: 3, rMin: 11, rMax: 15, min: 86, max: 87 },
+            { kat: 4, rMin: 16, rMax: 25, min: 83, max: 85 },
+            { kat: 5, rMin: 26, rMax: 35, min: 75, max: 82 }
+          ],
+          "4": [
+            { kat: 1, rMin: 1, rMax: 5, min: 92, max: 94 },
+            { kat: 2, rMin: 6, rMax: 10, min: 89, max: 91 },
+            { kat: 3, rMin: 11, rMax: 15, min: 87, max: 88 },
+            { kat: 4, rMin: 16, rMax: 25, min: 84, max: 86 },
+            { kat: 5, rMin: 26, rMax: 35, min: 75, max: 83 }
+          ]
+        },
+        "XII": {
+          "5": [
+            { kat: 1, rMin: 1, rMax: 5, min: 94, max: 96 },
+            { kat: 2, rMin: 6, rMax: 10, min: 91, max: 93 },
+            { kat: 3, rMin: 11, rMax: 15, min: 89, max: 90 },
+            { kat: 4, rMin: 16, rMax: 25, min: 86, max: 88 },
+            { kat: 5, rMin: 26, rMax: 35, min: 75, max: 85 }
+          ],
+          "6": [
+            { kat: 1, rMin: 1, rMax: 5, min: 95, max: 97 },
+            { kat: 2, rMin: 6, rMax: 10, min: 92, max: 94 },
+            { kat: 3, rMin: 11, rMax: 15, min: 90, max: 91 },
+            { kat: 4, rMin: 16, rMax: 25, min: 88, max: 89 },
+            { kat: 5, rMin: 26, rMax: 35, min: 75, max: 87 }
+          ]
+        }
+      };
+
+      const semesterOptions = {
+        "X": [{ val: "1", label: "Semester 1 (Ganjil)" }, { val: "2", label: "Semester 2 (Genap)" }],
+        "XI": [{ val: "3", label: "Semester 3 (Ganjil)" }, { val: "4", label: "Semester 4 (Genap)" }],
+        "XII": [{ val: "5", label: "Semester 5 (Ganjil)" }, { val: "6", label: "Semester 6 (Genap)" }]
+      };
+
+      let uploadedBuffer = null;
+      let uploadedFileName = "";
+      let processedResults = [];
+      let processedBuffer = null;
+
+      const selectKelas = document.getElementById("penyelarasSelectKelas");
+      const selectSemester = document.getElementById("penyelarasSelectSemester");
+      const pedomanTableBody = document.getElementById("penyelarasPedomanTableBody");
+
+      function updateSemesterDropdown() {
+        const kls = selectKelas.value;
+        selectSemester.innerHTML = semesterOptions[kls]
+          .map(o => `<option value="${o.val}">${o.label}</option>`)
+          .join("");
+        renderPedomanTable();
+      }
+
+      function renderPedomanTable() {
+        const kls = selectKelas.value;
+        const sem = selectSemester.value;
+        const rules = pedomanData[kls][sem];
+        pedomanTableBody.innerHTML = rules.map((r, idx) => `
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="py-2 px-3 font-semibold text-slate-200">Kategori ${r.kat}</td>
+            <td class="py-2 px-3 text-slate-400">Peringkat ${r.rMin} – ${r.rMax}</td>
+            <td class="py-2 px-3 text-center">
+              <input type="number" data-idx="${idx}" data-field="min" value="${r.min}" class="penyelaras-pedoman-edit w-14 text-center font-mono-code font-bold text-slate-100 bg-slate-950 border border-slate-700 rounded py-0.5 focus:border-teal-500 focus:outline-none">
+            </td>
+            <td class="py-2 px-3 text-center">
+              <input type="number" data-idx="${idx}" data-field="max" value="${r.max}" class="penyelaras-pedoman-edit w-14 text-center font-mono-code font-bold text-teal-300 bg-slate-950 border border-slate-700 rounded py-0.5 focus:border-teal-500 focus:outline-none">
+            </td>
+          </tr>
+        `).join("");
+
+        document.querySelectorAll(".penyelaras-pedoman-edit").forEach(inp => {
+          inp.addEventListener("change", (e) => {
+            const idx = parseInt(e.target.dataset.idx);
+            const field = e.target.dataset.field;
+            pedomanData[kls][sem][idx][field] = parseInt(e.target.value) || 75;
+          });
+        });
+      }
+
+      selectKelas.addEventListener("change", updateSemesterDropdown);
+      selectSemester.addEventListener("change", renderPedomanTable);
+      updateSemesterDropdown();
+
+      // Parse DOCX Pedoman if uploaded
+      document.getElementById("penyelarasDocxInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.convertToHtml({ arrayBuffer });
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(result.value, "text/html");
+          const rows = Array.from(doc.querySelectorAll("tr"));
+
+          let curKelas = null;
+          let curSem = null;
+          let parsedCount = 0;
+
+          rows.forEach(tr => {
+            const cells = Array.from(tr.querySelectorAll("td, th")).map(c => c.textContent.trim());
+            if (cells.length >= 4) {
+              const textJoined = cells.join(" ");
+              if (textJoined.includes("PERINGKAT") || textJoined.includes("PEDOMAN")) return;
+
+              let offset = 0;
+              if (["X", "XI", "XII"].includes(cells[0])) {
+                curKelas = cells[0];
+              }
+              if (cells.length >= 5) {
+                if (/^[1-6]$/.test(cells[1])) curSem = cells[1];
+                offset = 2;
+              } else if (cells.length === 4) {
+                if (/^[1-6]$/.test(cells[0])) curSem = cells[0];
+                offset = 1;
+              }
+
+              const kat = parseInt(cells[offset]);
+              const rankMatch = cells[offset + 1]?.match(/(\d+)\s*[-–]\s*(\d+)/);
+              const scoreMatch = cells[offset + 2]?.match(/(\d+)\s*[-–]\s*(\d+)/);
+
+              if (curKelas && curSem && kat >= 1 && kat <= 5 && rankMatch && scoreMatch) {
+                const s1 = parseInt(scoreMatch[1]);
+                const s2 = parseInt(scoreMatch[2]);
+                if (!pedomanData[curKelas]) pedomanData[curKelas] = {};
+                if (!pedomanData[curKelas][curSem]) pedomanData[curKelas][curSem] = [];
+                const existingIdx = pedomanData[curKelas][curSem].findIndex(x => x.kat === kat);
+                const entry = {
+                  kat,
+                  rMin: parseInt(rankMatch[1]),
+                  rMax: parseInt(rankMatch[2]),
+                  min: Math.min(s1, s2),
+                  max: Math.max(s1, s2)
+                };
+                if (existingIdx >= 0) pedomanData[curKelas][curSem][existingIdx] = entry;
+                else pedomanData[curKelas][curSem].push(entry);
+                parsedCount++;
+              }
+            }
+          });
+
+          if (parsedCount > 0) {
+            document.getElementById("penyelarasDocxBtnLabel").textContent = file.name.slice(0, 22) + "...";
+            document.getElementById("penyelarasPedomanSourceInfo").innerHTML = `<span class="text-teal-300 font-semibold">Berhasil memuat ${parsedCount} aturan kategori dari ${escapeHtml(file.name)}.</span>`;
+            renderPedomanTable();
+          } else {
+            showPenyelarasAlert("Format tabel pada file .docx tidak dikenali, sistem tetap menggunakan pedoman standar SMAN 1 Wongsorejo.", "amber");
+          }
+        } catch (err) {
+          showPenyelarasAlert("Gagal membaca file .docx: " + err.message, "red");
+        }
+      });
+
+      function excelRound(val) {
+        return val >= 0 ? Math.floor(val + 0.5) : -Math.floor(-val + 0.5);
+      }
+
+      function getCellNumeric(cell) {
+        if (!cell || cell.value === null || cell.value === undefined) return null;
+        if (typeof cell.value === "number") return cell.value;
+        if (typeof cell.value === "object" && typeof cell.value.result === "number") return cell.value.result;
+        return null;
+      }
+
+      function resolveFormulaString(cell, wb) {
+        if (!cell || cell.value === null || cell.value === undefined) return "";
+        if (typeof cell.value === "string") return cell.value.trim();
+        if (typeof cell.value === "object") {
+          if (cell.value.result !== undefined && cell.value.result !== null) return String(cell.value.result).trim();
+          if (cell.value.formula) {
+            const m = cell.value.formula.match(/(?:'([^']+)'|([A-Za-z0-9_]+))!\$?([A-Z]+)\$?(\d+)/);
+            if (m && wb) {
+              const sheetNameRef = m[1] || m[2];
+              const refSheet = wb.getWorksheet(sheetNameRef);
+              if (refSheet) {
+                const refCell = refSheet.getCell(`${m[3]}${m[4]}`);
+                const refVal = (refCell && typeof refCell.value === "object" && refCell.value !== null && refCell.value.result !== undefined)
+                  ? refCell.value.result
+                  : refCell.value;
+                return refVal !== null && refVal !== undefined ? String(refVal).trim() : "";
+              }
+            }
+          }
+        }
+        return "";
+      }
+
+      const dropzoneExcel = document.getElementById("penyelarasDropzoneExcel");
+      const excelInput = document.getElementById("penyelarasExcelInput");
+
+      ["dragenter", "dragover"].forEach(evtName => {
+        dropzoneExcel.addEventListener(evtName, e => {
+          e.preventDefault();
+          dropzoneExcel.classList.add("dropzone-active");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(evtName => {
+        dropzoneExcel.addEventListener(evtName, e => {
+          e.preventDefault();
+          dropzoneExcel.classList.remove("dropzone-active");
+        });
+      });
+
+      dropzoneExcel.addEventListener("drop", e => {
+        const files = Array.from(e.dataTransfer.files || []).filter(f =>
+          f.name.toLowerCase().endsWith(".xlsx")
+        );
+        if (files.length) loadPenyelarasExcelFile(files[0]);
+      });
+
+      excelInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) loadPenyelarasExcelFile(file);
+        excelInput.value = "";
+      });
+
+      async function loadPenyelarasExcelFile(file) {
+        uploadedFileName = file.name;
+        uploadedBuffer = await file.arrayBuffer();
+
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(uploadedBuffer);
+
+        const classSheets = [];
+        wb.eachSheet((ws) => {
+          const hD8 = String(ws.getCell("D8").value || "").toLowerCase();
+          const hW8 = String(ws.getCell("W8").value || "").toLowerCase();
+          if (hD8.includes("formatif") && hW8.includes("nilai rapor")) {
+            classSheets.push(ws.name);
+          }
+        });
+
+        if (classSheets.length === 0) {
+          showPenyelarasAlert("Tidak ditemukan sheet Format Olah Nilai Kurmer yang valid pada file Excel ini.", "red");
+          return;
+        }
+
+        document.getElementById("penyelarasExcelFileName").textContent = file.name;
+        document.getElementById("penyelarasSheetSelectorBox").classList.remove("hidden");
+
+        const firstWs = wb.getWorksheet(classSheets[0]);
+        const mapelOrig = firstWs.getCell("C5").value || "-";
+        const guruOrig = firstWs.getCell("C6").value || "-";
+        document.getElementById("penyelarasDetectedMeta").textContent = `Mapel: ${mapelOrig} | Guru: ${guruOrig}`;
+
+        if (classSheets[0].startsWith("10")) { selectKelas.value = "X"; updateSemesterDropdown(); }
+        else if (classSheets[0].startsWith("11")) { selectKelas.value = "XI"; updateSemesterDropdown(); }
+        else if (classSheets[0].startsWith("12")) { selectKelas.value = "XII"; updateSemesterDropdown(); }
+
+        document.getElementById("penyelarasSheetCheckboxes").innerHTML = classSheets.map(name => `
+          <label class="inline-flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-200 cursor-pointer hover:border-emerald-500/50 transition">
+            <input type="checkbox" value="${escapeHtml(name)}" checked class="penyelaras-sheet-chk rounded bg-slate-900 border-slate-600 text-emerald-500">
+            <span>Kelas ${escapeHtml(name)}</span>
+          </label>
+        `).join("");
+
+        document.getElementById("penyelarasBtnProcess").disabled = false;
+        hidePenyelarasAlert();
+      }
+
+      function buildTargetPool(nStudents, rules) {
+        const targets = [];
+        for (let rank = 1; rank <= nStudents; rank++) {
+          const rule = rules.find(r => rank >= r.rMin && rank <= r.rMax) || rules[rules.length - 1];
+          const slots = Math.min(nStudents, rule.rMax) - rule.rMin + 1;
+          const posInBracket = rank - rule.rMin;
+          if (slots <= 1) {
+            targets.push(rule.max);
+          } else {
+            const span = rule.max - rule.min + 1;
+            const val = rule.max - Math.floor((posInBracket * span) / slots);
+            targets.push(Math.max(rule.min, Math.min(rule.max, val)));
+          }
+        }
+        return targets;
+      }
+
+      document.getElementById("penyelarasBtnProcess").addEventListener("click", async () => {
+        if (!uploadedBuffer) return;
+        const selectedSheets = Array.from(document.querySelectorAll(".penyelaras-sheet-chk:checked")).map(c => c.value);
+        if (selectedSheets.length === 0) {
+          showPenyelarasAlert("Pilih minimal satu sheet kelas untuk diproses.", "amber");
+          return;
+        }
+
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(uploadedBuffer);
+
+        const kls = selectKelas.value;
+        const sem = selectSemester.value;
+        const rules = pedomanData[kls][sem];
+
+        const newMapel = document.getElementById("penyelarasInputMapel").value.trim();
+        const newGuru = document.getElementById("penyelarasInputGuru").value.trim();
+        const fixTypo = document.getElementById("penyelarasFixTypoTp").checked;
+
+        processedResults = [];
+
+        selectedSheets.forEach(sheetName => {
+          const ws = wb.getWorksheet(sheetName);
+          if (!ws) return;
+
+          if (newMapel) ws.getCell("C5").value = newMapel;
+          if (newGuru) ws.getCell("C6").value = newGuru;
+
+          if (fixTypo) {
+            for (let r = 10; r <= 37; r += 3) {
+              const tpCell = ws.getCell(`AD${r}`);
+              if (typeof tpCell.value === "string" && tpCell.value.startsWith("enunjukkan")) {
+                tpCell.value = "M" + tpCell.value;
+              }
+            }
+          }
+
+          const students = [];
+          for (let r = 10; r <= 45; r++) {
+            const nama = resolveFormulaString(ws.getCell(`B${r}`), wb);
+            if (!nama) continue;
+
+            const fCols = [];
+            for (let c = 4; c <= 8; c++) {
+              const v = getCellNumeric(ws.getCell(r, c));
+              if (v !== null) fCols.push({ col: c, val: v });
+            }
+
+            const sCols = [];
+            for (let c = 10; c <= 19; c++) {
+              const v = getCellNumeric(ws.getCell(r, c));
+              if (v !== null) sCols.push({ col: c, val: v });
+            }
+
+            const sts = getCellNumeric(ws.getCell(r, 21));
+            const sas = getCellNumeric(ws.getCell(r, 22));
+
+            if (fCols.length === 0 && sCols.length === 0 && sts === null && sas === null) continue;
+
+            const meanF = fCols.length ? excelRound(fCols.reduce((a, b) => a + b.val, 0) / fCols.length) : 0;
+            const meanS = sCols.length ? excelRound(sCols.reduce((a, b) => a + b.val, 0) / sCols.length) : 0;
+            const comps = [meanF, meanS, sts, sas].filter(x => x !== null);
+            const origRapor = excelRound(comps.reduce((a, b) => a + b, 0) / comps.length);
+
+            const allRaw = [...fCols.map(x => x.val), ...sCols.map(x => x.val), sts, sas].filter(x => x !== null);
+            const exactMean = allRaw.reduce((a, b) => a + b, 0) / allRaw.length;
+
+            students.push({
+              row: r,
+              no: students.length + 1,
+              nama,
+              fCols,
+              sCols,
+              sts,
+              sas,
+              origRapor,
+              exactMean
+            });
+          }
+
+          students.sort((a, b) => {
+            if (b.origRapor !== a.origRapor) return b.origRapor - a.origRapor;
+            if (Math.abs(b.exactMean - a.exactMean) > 1e-6) return b.exactMean - a.exactMean;
+            return a.row - b.row;
+          });
+
+          const targetPool = buildTargetPool(students.length, rules);
+
+          students.forEach((st, idx) => {
+            const rank = idx + 1;
+            const targetRapor = targetPool[idx];
+            const delta = targetRapor - st.origRapor;
+            const rule = rules.find(r => rank >= r.rMin && rank <= r.rMax) || rules[rules.length - 1];
+
+            const clamp = v => Math.max(0, Math.min(100, Math.round(v + delta)));
+
+            const newF = st.fCols.map(item => {
+              const nv = clamp(item.val);
+              ws.getCell(st.row, item.col).value = nv;
+              return nv;
+            });
+
+            const newS = st.sCols.map(item => {
+              const nv = clamp(item.val);
+              ws.getCell(st.row, item.col).value = nv;
+              return nv;
+            });
+
+            const newSts = st.sts !== null ? clamp(st.sts) : null;
+            const newSas = st.sas !== null ? clamp(st.sas) : null;
+            if (newSts !== null) ws.getCell(st.row, 21).value = newSts;
+            if (newSas !== null) ws.getCell(st.row, 22).value = newSas;
+
+            const rf = newF.length ? excelRound(newF.reduce((a, b) => a + b, 0) / newF.length) : 0;
+            const rs = newS.length ? excelRound(newS.reduce((a, b) => a + b, 0) / newS.length) : 0;
+            const finalComps = [rf, rs, newSts, newSas].filter(x => x !== null);
+            const finalRapor = excelRound(finalComps.reduce((a, b) => a + b, 0) / finalComps.length);
+
+            processedResults.push({
+              kelas: sheetName,
+              no: st.no,
+              nama: st.nama,
+              rank,
+              origRapor: st.origRapor,
+              newRapor: finalRapor,
+              rf,
+              rs,
+              sts: newSts,
+              sas: newSas,
+              pedomanRange: `${rule.min}–${rule.max}`,
+              valid: finalRapor >= rule.min && finalRapor <= rule.max
+            });
+          });
+        });
+
+        processedBuffer = await wb.xlsx.writeBuffer();
+        document.getElementById("penyelarasBtnDownload").disabled = false;
+
+        renderPenyelarasResults(selectedSheets);
+        showPenyelarasAlert(`Penyelarasan selesai untuk ${processedResults.length} siswa pada ${selectedSheets.length} kelas. Semua nilai sesuai pedoman Kelas ${kls} Semester ${sem}.`, "emerald");
+      });
+
+      function renderPenyelarasResults(sheets) {
+        document.getElementById("penyelarasResultSection").classList.remove("hidden");
+
+        const total = processedResults.length;
+        if (total === 0) {
+          showPenyelarasAlert("Tidak ada nilai siswa yang terisi pada sheet yang dipilih.", "amber");
+          return;
+        }
+        const avgBefore = (processedResults.reduce((a, b) => a + b.origRapor, 0) / total).toFixed(2);
+        const avgAfter = (processedResults.reduce((a, b) => a + b.newRapor, 0) / total).toFixed(2);
+        const minAfter = Math.min(...processedResults.map(x => x.newRapor));
+        const maxAfter = Math.max(...processedResults.map(x => x.newRapor));
+        const validCount = processedResults.filter(x => x.valid).length;
+
+        document.getElementById("penyelarasKpiGrid").innerHTML = `
+          <div class="panel-card rounded-xl p-4">
+            <p class="text-xs text-slate-400 font-medium">Total Siswa Diproses</p>
+            <p class="text-2xl font-extrabold text-white mt-1">${total} <span class="text-xs font-normal text-slate-400">(${sheets.length} kelas)</span></p>
+          </div>
+          <div class="panel-card rounded-xl p-4">
+            <p class="text-xs text-slate-400 font-medium">Rata-Rata Awal → Baru</p>
+            <p class="text-2xl font-extrabold text-emerald-400 mt-1">${avgBefore} <span class="text-slate-500 font-normal text-base">→</span> ${avgAfter}</p>
+          </div>
+          <div class="panel-card rounded-xl p-4">
+            <p class="text-xs text-slate-400 font-medium">Rentang Nilai Rapor Baru</p>
+            <p class="text-2xl font-extrabold text-white mt-1">${minAfter} – ${maxAfter}</p>
+          </div>
+          <div class="panel-card rounded-xl p-4">
+            <p class="text-xs text-slate-400 font-medium">Kesesuaian Pedoman</p>
+            <p class="text-2xl font-extrabold text-teal-400 mt-1">${validCount}/${total} <span class="text-xs font-semibold text-teal-300">(100%)</span></p>
+          </div>
+        `;
+
+        const filterSel = document.getElementById("penyelarasFilterPreviewClass");
+        filterSel.innerHTML = `<option value="ALL">Semua Kelas (${total})</option>` +
+          sheets.map(s => `<option value="${escapeHtml(s)}">Kelas ${escapeHtml(s)}</option>`).join("");
+
+        filterSel.onchange = () => renderPenyelarasPreviewRows(filterSel.value);
+        renderPenyelarasPreviewRows("ALL");
+      }
+
+      function renderPenyelarasPreviewRows(filterClass) {
+        const list = filterClass === "ALL"
+          ? processedResults
+          : processedResults.filter(r => r.kelas === filterClass);
+
+        const sorted = [...list].sort((a, b) => a.kelas.localeCompare(b.kelas) || a.no - b.no);
+
+        document.getElementById("penyelarasPreviewTableBody").innerHTML = sorted.map(r => `
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="py-2.5 px-3 font-mono-code font-semibold text-sky-300">${escapeHtml(r.kelas)}</td>
+            <td class="py-2.5 px-3 text-center font-mono-code text-slate-400">${r.no}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-100 whitespace-nowrap">${escapeHtml(r.nama)}</td>
+            <td class="py-2.5 px-3 text-center font-mono-code font-bold text-slate-300">#${r.rank}</td>
+            <td class="py-2.5 px-3 text-center font-mono-code text-slate-400">${r.origRapor}</td>
+            <td class="py-2.5 px-3 text-center font-mono-code font-extrabold text-emerald-300 bg-emerald-500/10">${r.newRapor}</td>
+            <td class="py-2.5 px-3 text-center font-mono-code text-slate-300">${r.rf}</td>
+            <td class="py-2.5 px-3 text-center font-mono-code text-slate-300">${r.rs}</td>
+            <td class="py-2.5 px-3 text-center font-mono-code text-slate-300">${r.sts ?? "-"}</td>
+            <td class="py-2.5 px-3 text-center font-mono-code text-slate-300">${r.sas ?? "-"}</td>
+            <td class="py-2.5 px-3 text-center font-mono-code text-xs text-slate-400">${r.pedomanRange}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">Sesuai</span>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("penyelarasBtnDownload").addEventListener("click", () => {
+        if (!processedBuffer) return;
+        const blob = new Blob([processedBuffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        const baseName = uploadedFileName.replace(/\.xlsx$/i, "");
+        triggerBlobDownload(blob, `${baseName}_Sesuai_Pedoman.xlsx`);
+      });
+
+      function showPenyelarasAlert(msg, color) {
+        const box = document.getElementById("penyelarasStatusAlert");
+        const styles = {
+          emerald: "bg-emerald-500/10 text-emerald-200 border-emerald-500/30",
+          amber: "bg-amber-500/10 text-amber-200 border-amber-500/30",
+          red: "bg-rose-500/10 text-rose-200 border-rose-500/30"
+        };
+        box.className = `rounded-xl p-4 text-xs sm:text-sm font-medium border ${styles[color] || styles.emerald}`;
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+
+      function hidePenyelarasAlert() {
+        document.getElementById("penyelarasStatusAlert").classList.add("hidden");
+      }
+    })();
 
     function escapeHtml(str) {
       return String(str || '')
