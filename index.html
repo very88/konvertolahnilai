@@ -1077,7 +1077,7 @@
               <span class="text-sm font-bold text-slate-900">Unduh PDF Hasil Edit</span>
             </div>
             <p class="text-sm text-slate-700 leading-relaxed">
-              Tabel ekstrakurikuler digambar ulang memakai font &amp; garis identik; pada rapor 4 halaman, tabel <strong class="text-slate-900">Ketidakhadiran, Catatan, &amp; Tanggapan Orang Tua</strong> turun ke halaman 4 di atas tanda tangan.
+              Tabel ekstrakurikuler digambar ulang memakai font &amp; garis identik; susunan tabel bawah dan blok tanda tangan bertingkat tetap terjaga rapi seperti file asli E-Rapor.
             </p>
           </div>
         </div>
@@ -3789,7 +3789,7 @@
       section.classList.remove('hidden');
       title.textContent = `Editor Ekstrakurikuler: ${item.studentName}`;
       badge.textContent = item.studentClass ? `Kelas ${item.studentClass} • ${item.numPages} Halaman` : `${item.numPages} Halaman`;
-      subtitle.textContent = `Edit atau tambahkan baris ekstrakurikuler di bawah ini; pada rapor 4 halaman, tabel Ketidakhadiran, Catatan Wali Kelas, dan Tanggapan Orang Tua turun ke halaman 4 di atas tanda tangan.`;
+      subtitle.textContent = `Edit atau tambahkan baris ekstrakurikuler di bawah ini. Seluruh susunan tabel bawah maupun blok tanda tangan bertingkat tetap utuh sesuai cetakan asli E-Rapor.`;
 
       renderPdfEkskulFormRows();
       schedulePdfLivePreview();
@@ -4385,43 +4385,24 @@
       const suffixStreamRaw = hasValidSplit ? streamText.slice(hadirStartIdx) : '';
 
       if (isFourPageReport) {
-        movedToPage4 = true;
+        // Pertahankan susunan asli PDF 4 halaman:
+        // Halaman 3 tetap memuat Ekstrakurikuler, Ketidakhadiran, Catatan Wali Kelas, & Tanggapan Orang Tua;
+        // Halaman 4 tetap mempertahankan blok tanda tangan bertingkat asli E-Rapor tanpa ditimpa.
+        movedToPage4 = false;
 
-        const footerOnlySuffix = hasValidSplit
-          ? shiftPdfOpsGlobal(suffixStreamRaw, oldHadirTopY + 5, 900)
-          : '';
-        const finalPage3Stream = `${prefixStream}\n${newTableOps.join('\n')}\n${footerOnlySuffix}`;
-        encodePageContentStream(pdfDoc, ekskulPage, finalPage3Stream, isFlate, baseDict);
-
-        const page4 = pages[ekskulPageIdx + 1];
-        const { width: p4Width } = page4.getSize();
-        const p4Data = decodePageContentStream(pdfDoc, page4);
-
-        const tablesTopY = 685.0;
-        const { ops: threeTablesOps, bottomY: tablesBottomY } = buildThreeBottomTablesOps(
-          pdfItem.attendanceData || { sakit: '0 hari', izin: '0 hari', alpha: '0 hari', catatanText: '-' },
-          tablesTopY
-        );
-
-        const signShiftDown = 195.0;
-        const shiftedPage4Stream = shiftPdfOpsGlobal(p4Data.streamText, 725, signShiftDown);
-        encodePageContentStream(pdfDoc, page4, shiftedPage4Stream, p4Data.isFlate, p4Data.baseDict);
-
-        const clearTop = Math.min(722, tablesBottomY - 2);
-        const clearBottom = 55;
-        if (clearTop > clearBottom) {
-          page4.drawRectangle({
-            x: 40,
-            y: clearBottom,
-            width: (p4Width || 595.28) - 80,
-            height: clearTop - clearBottom,
-            color: rgb(1, 1, 1)
-          });
+        const newLowestTanggapanY = 324.57 - deltaY;
+        if (newLowestTanggapanY < 52 && alertBox) {
+          alertBox.className = 'text-sm font-semibold rounded-xl px-4 py-3 border bg-amber-50 border-amber-300 text-amber-900';
+          alertBox.textContent =
+            'Perhatian: Jumlah baris ekstrakurikuler sangat banyak sehingga tabel Tanggapan Orang Tua mendekati batas bawah halaman 3. Disarankan maksimal 5–6 baris ekstrakurikuler agar tetap proporsional.';
+          alertBox.classList.remove('hidden');
         }
 
-        const afterShiftData = decodePageContentStream(pdfDoc, page4);
-        const finalPage4Stream = `${afterShiftData.streamText}\n${threeTablesOps.join('\n')}`;
-        encodePageContentStream(pdfDoc, page4, finalPage4Stream, afterShiftData.isFlate, afterShiftData.baseDict);
+        const shiftedSuffixStream = hasValidSplit
+          ? shiftPdfOpsGlobal(suffixStreamRaw, oldHadirTopY + 5, deltaY)
+          : '';
+        const finalPage3Stream = `${prefixStream}\n${newTableOps.join('\n')}\n${shiftedSuffixStream}`;
+        encodePageContentStream(pdfDoc, ekskulPage, finalPage3Stream, isFlate, baseDict);
       } else {
         const newLowestSignatureY = 111.8 - deltaY;
         if (newLowestSignatureY < 48 && alertBox) {
@@ -5451,8 +5432,19 @@
         const catatanItems = lpItems.filter(i => i.top >= absenTop && i.top <= absenBot && i.x >= 220);
         const catatanText = groupLines(catatanItems, 3.5).map(l => l.text).join(' ').trim();
 
-        const sigTop = tanggapanHeader ? tanggapanHeader.top + 70 : 515;
-        const sigItems = lpItems.filter(i => i.top >= sigTop);
+        // Cari blok tanda tangan mulai dari halaman terakhir; jika halaman terakhir hanya berisi tabel (misal rapor 4 halaman),
+        // fallback pencarian ke halaman terakhir yang tidak memuat tabel Capaian/Kokurikuler
+        const sigTop = tanggapanHeader ? tanggapanHeader.top + 70 : 125;
+        let sigItems = lpItems.filter(i => i.top >= sigTop);
+        if (!sigItems.some(i => i.text.includes('Orang') || i.text.includes('Wali') || i.text.includes('Kepala'))) {
+          for (let pIdx = pagesItems.length - 1; pIdx >= 0; pIdx--) {
+            const pItems = pagesItems[pIdx].items.filter(i => i.top >= 125 && i.top <= 795);
+            if (pItems.some(i => i.text.includes('Orang') || i.text.includes('Wali') || i.text.includes('Kepala'))) {
+              sigItems = pItems;
+              break;
+            }
+          }
+        }
         const sigLines = groupLines(sigItems, 4.0);
 
         let tanggalRapor = 'Banyuwangi, 23 Desember 2026';
@@ -5750,8 +5742,8 @@
         });
 
         let curY = doc.lastAutoTable.finalY + 14.18;
-        const neededHeightForClosing = 485;
-        if (curY + neededHeightForClosing > 790) {
+        // Tinggi gabungan Kokurikuler + Ekskul + Ketidakhadiran/Catatan + Tanggapan Ortu (~340 pt)
+        if (curY + 340 > 790) {
           doc.addPage();
           drawStudentHeader();
           curY = 136.06;
@@ -5945,37 +5937,62 @@
 
         curY = doc.lastAutoTable.finalY + 21.5;
 
-        // 5. Three-Column Signature Block
+        // Jika sisa halaman tidak cukup untuk blok tanda tangan bertingkat (~185 pt),
+        // pindahkan blok tanda tangan secara utuh ke halaman berikutnya (identik dengan format asli 4 halaman)
+        if (curY + 185 > 790) {
+          doc.addPage();
+          drawStudentHeader();
+          curY = 150.40;
+        }
+
+        // 5. Blok Tanda Tangan Bertingkat Asli E-Rapor (Orang Tua & Wali Kelas di atas, Kepala Sekolah tepat di tengah & lebih turun)
         doc.setFont('DejaVuSansCondensed', 'normal');
         doc.setFontSize(10.0);
         doc.setTextColor(0, 0, 0);
 
-        doc.text(s.tanggalRapor || 'Banyuwangi, 23 Desember 2026', 460.6, curY, { align: 'center' });
+        const PAGE_CENTER_X = 297.64;
+        const leftSigX = 59.53;
+        const rightSigX = 368.50;
+
+        doc.text(s.tanggalRapor || 'Banyuwangi, 23 Desember 2026', rightSigX, curY);
 
         const roleY = curY + 11.34;
-        doc.text('Orang Tua Murid', 96.38, roleY, { align: 'center' });
-        doc.text('Kepala Sekolah', 267.87, roleY, { align: 'center' });
-        doc.text('Wali Kelas', 460.6, roleY, { align: 'center' });
+        doc.text('Orang Tua Murid', leftSigX, roleY);
+        doc.text('Wali Kelas', rightSigX, roleY);
 
-        const nameY = roleY + 59.53;
-        doc.text('......................................', 96.38, nameY, { align: 'center' });
-
-        doc.setFont('DejaVuSansCondensed', 'bold');
-        doc.text(s.kepsekNama || 'Dr. Akhlakul Karimah, S.E.,M.M.', 267.87, nameY, { align: 'center' });
-        doc.text(s.waliNama || '', 460.6, nameY, { align: 'center' });
-
-        const kepsekW = doc.getTextWidth(s.kepsekNama || 'Dr. Akhlakul Karimah, S.E.,M.M.');
-        const waliW = doc.getTextWidth(s.waliNama || '');
+        const nameY = roleY + 53.86;
+        const dotsText = '....................................';
+        doc.text(dotsText, leftSigX, nameY);
+        const dotsW = doc.getTextWidth(dotsText);
         doc.setLineWidth(0.57);
-        doc.line(267.87 - kepsekW / 2, nameY + 1.8, 267.87 + kepsekW / 2, nameY + 1.8);
+        doc.line(leftSigX, nameY + 1.07, leftSigX + dotsW, nameY + 1.07);
+
+        const waliStr = s.waliNama || '';
+        doc.setFont('DejaVuSansCondensed', 'bold');
+        doc.text(waliStr, rightSigX, nameY);
+        const waliW = doc.getTextWidth(waliStr);
         if (waliW > 0) {
-          doc.line(460.6 - waliW / 2, nameY + 1.8, 460.6 + waliW / 2, nameY + 1.8);
+          doc.line(rightSigX, nameY + 1.07, rightSigX + waliW, nameY + 1.07);
         }
 
         const nipY = nameY + 11.34;
         doc.setFont('DejaVuSansCondensed', 'normal');
-        doc.text(s.kepsekNip || 'NIP 197212042008012018', 267.87, nipY, { align: 'center' });
-        doc.text(s.waliNip || '', 460.6, nipY, { align: 'center' });
+        doc.text(s.waliNip || '', rightSigX, nipY);
+
+        // Kepala Sekolah diposisikan tepat di tengah kertas (PAGE_CENTER_X = 297.64) dan sedikit lebih ke bawah
+        const kepsekRoleY = nipY + 28.0;
+        doc.text('Kepala Sekolah', PAGE_CENTER_X, kepsekRoleY, { align: 'center' });
+
+        const kepsekNameY = kepsekRoleY + 62.0;
+        const kepsekStr = s.kepsekNama || 'Dr. Akhlakul Karimah, S.E.,M.M.';
+        doc.setFont('DejaVuSansCondensed', 'bold');
+        doc.text(kepsekStr, PAGE_CENTER_X, kepsekNameY, { align: 'center' });
+        const kepsekW = doc.getTextWidth(kepsekStr);
+        doc.line(PAGE_CENTER_X - kepsekW / 2, kepsekNameY + 1.07, PAGE_CENTER_X + kepsekW / 2, kepsekNameY + 1.07);
+
+        const kepsekNipY = kepsekNameY + 11.34;
+        doc.setFont('DejaVuSansCondensed', 'normal');
+        doc.text(s.kepsekNip || 'NIP 197212042008012018', PAGE_CENTER_X, kepsekNipY, { align: 'center' });
 
         // 6. Footer on every page
         const totalPages = doc.getNumberOfPages();
